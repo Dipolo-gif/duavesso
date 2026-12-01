@@ -1195,20 +1195,50 @@ async function adminPieces(main){
 const FIN_CATS={in:['Venda por fora','Aporte','Outras entradas'],out:['Produção','Frete','Embalagem','Anúncios','Taxas e tarifas','Ferramentas','Impostos','Repasse a marcas','Outras saídas']};
 const FIN_METHODS=['Pix','Cartão','Dinheiro','Boleto','Transferência','Outro'];
 const FIN_PRESETS=[['7','7 dias'],['30','30 dias'],['90','90 dias'],['365','12 meses']];
+// Custo do produto no lançamento de venda: itens (qtd × valor) → custo, e o que sobra da venda é lucro
+const COST_KEY='duavesso-custos-venda';
+const COST_DEFAULT=[{n:'Camiseta lisa',u:2699},{n:'Estampa / DTF',u:0},{n:'Embalagem',u:0},{n:'Etiqueta da peça',u:0},{n:'Tag',u:0},{n:'Papel seda personalizado',u:0},{n:'Frete subsidiado',u:2880,q:1}];
+const costTpl=()=>{try{const t=JSON.parse(localStorage.getItem(COST_KEY));if(Array.isArray(t)&&t.length)return t;}catch{}return COST_DEFAULT.map(x=>({...x}));};
+const brl=c=>'R$ '+((c||0)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function openEntryForm({brands=[],kind='in',category='',brand='',amount=0}={}){
  const d=document.createElement('dialog');d.className='fin-dialog';d.setAttribute('aria-labelledby','fin-title');
  const opts=(k,keep)=>FIN_CATS[k].map(c=>`<option${c===keep?' selected':''}>${c}</option>`).join('');
  d.innerHTML=`<div class="dialog-heading"><h2 id="fin-title">Novo lançamento</h2><button type="button" class="icon-button" data-close aria-label="Fechar">×</button></div>
 <form class="fin-form"><div class="fin-kind" role="radiogroup" aria-label="Tipo de lançamento"><label><input type="radio" name="kind" value="in"${kind==='in'?' checked':''}><span>Entrada</span></label><label><input type="radio" name="kind" value="out"${kind==='out'?' checked':''}><span>Saída</span></label></div>
-<div class="field-row"><label>Valor<span class="adm-money"><span>R$</span><input name="amount" inputmode="decimal" required placeholder="0,00" value="${centsInput(amount)}" autocomplete="off"></span></label><label>Data<input type="date" name="on" required value="${brDay()}" min="2020-01-01" max="${brDay(366)}"></label></div>
+<div class="field-row"><label><span class="fin-amount-l">${kind==='in'?'Valor da venda':'Valor'}</span><span class="adm-money"><span>R$</span><input name="amount" inputmode="decimal" required placeholder="0,00" value="${centsInput(amount)}" autocomplete="off"></span></label><label>Data<input type="date" name="on" required value="${brDay()}" min="2020-01-01" max="${brDay(366)}"></label></div>
 <div class="field-row"><label>Categoria<select name="category" required>${opts(kind,category)}</select></label><label>Forma de pagamento<select name="method">${FIN_METHODS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
 <label class="fin-brand"${category==='Repasse a marcas'?'':' hidden'}>Marca do repasse<select name="brand"><option value="">Escolha a marca</option>${brands.map(b=>`<option value="${esc(b.slug)}"${b.slug===brand?' selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+<section class="fin-cost"${kind==='in'?'':' hidden'}><div class="fin-cost-h"><div><strong>Custo do produto</strong><small>Quantidade × valor de cada item. O que sobrar da venda é o lucro.</small></div><b class="fin-cost-avg"></b></div>
+<label class="fin-cost-pcs">Peças vendidas<input name="pcs" type="number" min="1" max="9999" value="1" inputmode="numeric"></label>
+<div class="fin-cost-list"></div><button type="button" class="text-link fin-cost-add">+ Adicionar custo</button>
+<div class="fin-result"><div><small>Venda</small><b class="r-sale">R$ 0,00</b></div><div><small>Custo</small><b class="r-cost">R$ 0,00</b></div><div class="r-profit-box"><small>Lucro</small><b class="r-profit">R$ 0,00</b><em class="r-margin"></em></div></div>
+<label class="fin-check"><input type="checkbox" name="costout" checked><span>Lançar o custo também como saída (Produção), pra o caixa mostrar só o lucro</span></label></section>
 <label>Descrição<input name="description" maxlength="200" placeholder="Ex.: feira do Centro, 3 camisetas" autocomplete="off"></label>
 <button type="submit" class="button button-blue">Salvar lançamento</button></form>`;
  document.body.append(d);d.showModal();
  const form=$('.fin-form',d),f=n=>form.elements.namedItem(n),kindNow=()=>form.querySelector('input[name=kind]:checked').value,close=()=>d.remove();
- const sync=()=>{const sel=f('category'),keep=sel.value;sel.innerHTML=opts(kindNow(),keep);$('.fin-brand',d).hidden=sel.value!=='Repasse a marcas';};
+ const rows=costTpl();
+ const pcs=()=>Math.max(1,parseInt(f('pcs').value)||1);
+ const costOf=()=>rows.reduce((a,r)=>a+(r.q??pcs())*(r.u||0),0);
+ const isSale=()=>kindNow()==='in'&&f('category').value==='Venda por fora';
+ const drawRows=()=>{$('.fin-cost-list',d).innerHTML=rows.map((r,i)=>`<div class="fin-cost-row" data-i="${i}"><input class="c-name" value="${esc(r.n)}" maxlength="40" aria-label="Item de custo"><input class="c-q" type="number" min="0" value="${r.q??pcs()}" aria-label="Quantidade" title="${r.q==null?'Acompanha as peças vendidas':'Quantidade própria'}"><span class="x">×</span><span class="adm-money"><span>R$</span><input class="c-u" inputmode="decimal" value="${centsInput(r.u)||'0'}" aria-label="Valor unitário"></span><b class="c-t">${brl((r.q??pcs())*(r.u||0))}</b><button type="button" class="icon-button c-del" aria-label="Remover ${esc(r.n)}">×</button></div>`).join('');calc();};
+ const calc=()=>{const sale=parseMoney(f('amount').value)||0,cost=costOf(),pr=sale-cost;
+  rows.forEach((r,i)=>{const el=$(`.fin-cost-row[data-i="${i}"] .c-t`,d);if(el)el.textContent=brl((r.q??pcs())*(r.u||0));});
+  $('.fin-cost-avg',d).textContent=brl(Math.round(cost/pcs()))+'/pç';$('.r-sale',d).textContent=brl(sale);$('.r-cost',d).textContent=brl(cost);
+  $('.r-profit',d).textContent=(pr<0?'− ':'')+brl(Math.abs(pr));$('.r-profit-box',d).classList.toggle('neg',pr<0);
+  $('.r-margin',d).textContent=sale?`${Math.round(pr/sale*100)}% da venda`:'';};
+ const save=()=>{try{localStorage.setItem(COST_KEY,JSON.stringify(rows));}catch{}};
+ const showCost=()=>{$('.fin-cost',d).hidden=!isSale();$('.fin-amount-l',d).textContent=kindNow()==='in'?'Valor da venda':'Valor';};
+ drawRows();
+ const sync=()=>{const sel=f('category'),keep=sel.value;sel.innerHTML=opts(kindNow(),keep);$('.fin-brand',d).hidden=sel.value!=='Repasse a marcas';showCost();};
  form.addEventListener('change',e=>{if(e.target.name==='kind'||e.target.name==='category')sync();});
+ form.addEventListener('input',e=>{const t=e.target,row=t.closest('.fin-cost-row');
+  if(t.name==='pcs'){$$('.fin-cost-row',d).forEach(el=>{const r=rows[+el.dataset.i];if(r.q==null)$('.c-q',el).value=pcs();});}
+  if(row){const r=rows[+row.dataset.i];if(t.classList.contains('c-name'))r.n=t.value;if(t.classList.contains('c-u'))r.u=parseMoney(t.value)||0;if(t.classList.contains('c-q'))r.q=Math.max(0,parseInt(t.value)||0);}
+  calc();});
+ d.addEventListener('click',e=>{const del=e.target.closest('.c-del');if(del){rows.splice(+del.closest('.fin-cost-row').dataset.i,1);drawRows();}
+  if(e.target.closest('.fin-cost-add')){rows.push({n:'Novo custo',u:0});drawRows();$('.fin-cost-row:last-child .c-name',d).select();}});
+ showCost();
  d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close();});
  d.addEventListener('cancel',e=>{e.preventDefault();close();});
  form.addEventListener('submit',async e=>{
@@ -1217,8 +1247,12 @@ function openEntryForm({brands=[],kind='in',category='',brand='',amount=0}={}){
   const cat=f('category').value;if(cat==='Repasse a marcas'&&!f('brand').value){toast('Escolha a marca do repasse.');f('brand').focus();return;}
   const btn=$('button[type=submit]',form);btn.disabled=true;btn.textContent='Salvando…';
   try{
-   await adminAddEntry({kind:kindNow(),category:cat,amount:cents,on:f('on').value,method:f('method').value,description:f('description').value.trim(),brand:cat==='Repasse a marcas'?f('brand').value:null});
-   close();toast('Lançamento salvo.');if(shownView==='admin')renderAdminPage();
+   const sale=isSale(),cost=sale?costOf():0,desc=f('description').value.trim();
+   const info=sale&&cost?`${desc?desc+' · ':''}${pcs()} pç · custo ${brl(cost)} · lucro ${brl(cents-cost)}`:desc;
+   await adminAddEntry({kind:kindNow(),category:cat,amount:cents,on:f('on').value,method:f('method').value,description:info.slice(0,200),brand:cat==='Repasse a marcas'?f('brand').value:null});
+   if(sale)save();
+   if(sale&&cost>0&&f('costout').checked)await adminAddEntry({kind:'out',category:'Produção',amount:cost,on:f('on').value,method:f('method').value,description:`Custo do produto: ${pcs()} pç${desc?' · '+desc:''}`.slice(0,200),brand:null});
+   close();toast(sale&&cost?`Lançamento salvo. Lucro: ${brl(cents-cost)}`:'Lançamento salvo.');if(shownView==='admin')renderAdminPage();
   }catch(error){toast(error.message);btn.disabled=false;btn.textContent='Salvar lançamento';}
  });
  f('amount').focus();
