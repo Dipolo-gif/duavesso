@@ -671,7 +671,7 @@ function brandLinksHTML(b){
 function brandHeaderHTML(b){
  return `<header class="b2-head"><div class="b2-cover">${b.cover?`<img src="${brandImg(b.cover)}" alt="" width="1800" height="600" fetchpriority="high">`:''}</div>
 <div class="b2-id"><span class="b2-logo">${brandLogoHTML(b)}</span><div class="b2-titles"><h1 class="b2-name">${esc(b.name)}</h1><span class="b2-seal">✓ marca duavesso</span></div></div>
-${b.tagline?`<p class="b2-tag">${esc(b.tagline)}</p>`:''}${b.bio?`<p class="b2-bio">${esc(b.bio)}</p>`:''}${brandLinksHTML(b)}${b.static?.exclusive?`<a class="b2-site" href="${esc(b.static.exclusive)}">Entrar no site da ${esc(b.name)} <span aria-hidden="true">↗</span></a>`:''}</header>`;
+${b.tagline?`<p class="b2-tag">${esc(b.tagline)}</p>`:''}${b.bio?`<p class="b2-bio">${esc(b.bio)}</p>`:''}${brandLinksHTML(b)}${b.static?.exclusive?`<a class="b2-site" href="${esc(b.static.exclusive)}"${/^https:\/\//.test(b.static.exclusive)?' target="_blank" rel="noopener"':''}>Entrar no site da ${esc(b.name)} <span aria-hidden="true">↗</span></a>`:''}</header>`;
 }
 function brandFeaturedHTML(b){
  const f=b.featured,p=f&&PRODUCTS.find(x=>x.id===f.id);if(!p)return '';
@@ -745,7 +745,8 @@ function loadBrandsFromDB(){
 // Cartão grande de marca (imagem + identidade): página inicial e página Marcas
 function brandBigCardHTML(b){
  const img=b.cover?brandAssetURL(b.cover):b.static?.cardImage||'',n=PRODUCTS.filter(p=>p.brand===b.slug).length;
- return `<a class="brand-card b2-card mh-card" href="${esc(b.static?.exclusive||`marcas/${b.slug}`)}"${b.static?.theme?` data-theme="${b.static.theme}"`:''} style="${themeCSS(b.theme)}"><span class="mh-visual">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`:`<span class="mh-visual-logo">${brandLogoHTML(b)}</span>`}</span><span class="mh-info"><span class="mh-tags">${b.edition?`<span>${esc(editionName(b.edition))}</span>`:''}${b.static?.exclusive?'<span class="mh-site">Site exclusivo</span>':''}${n?`<span>${n} ${n===1?'camisa':'camisas'}</span>`:''}</span><span class="b2-card-logo">${brandLogoHTML(b)}</span><span class="b2-card-name">${esc(b.name)}</span><span class="brand-kicker">${esc(b.tagline)}</span><p>${esc(b.bio)}</p><span class="mh-cta">${b.static?.exclusive?'Entrar no site':'Ver a loja'} <span aria-hidden="true">→</span></span></span></a>`;
+ const ext=/^https:\/\//.test(b.static?.exclusive||'');
+ return `<a class="brand-card b2-card mh-card" href="${esc(b.static?.exclusive||`marcas/${b.slug}`)}"${ext?' target="_blank" rel="noopener"':''}${b.static?.theme?` data-theme="${b.static.theme}"`:''} style="${themeCSS(b.theme)}"><span class="mh-visual">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`:`<span class="mh-visual-logo">${brandLogoHTML(b)}</span>`}</span><span class="mh-info"><span class="mh-tags">${b.edition?`<span>${esc(editionName(b.edition))}</span>`:''}${b.static?.exclusive?`<span class="mh-site">${ext?'Site próprio':'Site exclusivo'}</span>`:''}${n?`<span>${n} ${n===1?'camisa':'camisas'}</span>`:''}</span><span class="b2-card-logo">${brandLogoHTML(b)}</span><span class="b2-card-name">${esc(b.name)}</span><span class="brand-kicker">${esc(b.tagline)}</span><p>${esc(b.bio)}</p><span class="mh-cta">${ext?`Ir para ${esc(b.static.exclusive.replace(/^https:\/\//,'').replace(/\/$/,''))}`:b.static?.exclusive?'Entrar no site':'Ver a loja'} <span aria-hidden="true">${ext?'↗':'→'}</span></span></span></a>`;
 }
 // Página Marcas: o marketplace. Cada marca num cartão grande (imagem + identidade); as edições logo abaixo do título.
 function marcasHubHTML(){

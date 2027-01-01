@@ -17,6 +17,10 @@
     <image:image><image:loc>https://loja-duavesso.vercel.app/assets/og-duavesso.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://loja-duavesso.vercel.app/marcas/solfado</loc>
+    <image:image><image:loc>https://loja-duavesso.vercel.app/assets/og-duavesso.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://loja-duavesso.vercel.app/marcas/try84</loc>
     <image:image><image:loc>https://loja-duavesso.vercel.app/assets/try84-bola.jpg</image:loc></image:image>
   </url>

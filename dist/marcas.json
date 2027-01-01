@@ -44,5 +44,27 @@
   "featured_badge": "",
   "featured_until": null,
   "external_url": null
+ },
+ {
+  "slug": "solfado",
+  "name": "SolFáDó",
+  "tagline": "camisetas inspiradas na música",
+  "bio": "Música é a arte do som. Estampas inspiradas em hinos, nascidas com o Encontro de Violeiros. Coleção Lagoa Grande à venda, com envio pra casa.",
+  "status": "active",
+  "plan": "free",
+  "theme": {
+   "c1": "#f2efe7",
+   "c2": "#f2efe7",
+   "mode": "solid",
+   "angle": 135,
+   "accent": "#17324f"
+  },
+  "logo_path": null,
+  "cover_path": null,
+  "links": {},
+  "featured_product_id": null,
+  "featured_badge": "",
+  "featured_until": null,
+  "external_url": "https://solfado.com.br"
  }
 ]
