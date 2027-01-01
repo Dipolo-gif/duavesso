@@ -54,7 +54,7 @@ test('cria o link com o total que veio do banco', async () => {
   assert.equal(link.body.handle, 'duavesso');
   assert.equal(link.body.order_nsu, 'AV-ABCDEFGH-1234');
   assert.deepEqual(link.body.items, [{ description: 'Pedido AV-ABCDEFGH-1234 · duavesso', price: 15980, quantity: 1 }]);
-  assert.equal(link.body.redirect_url, 'https://loja-duavesso.vercel.app/?pagamento=retorno');
+  assert.equal(link.body.redirect_url, 'https://duavesso.co/?pagamento=retorno');
 });
 
 test('pedido já pago ou de outro e-mail não recebe link', async () => {
@@ -95,7 +95,7 @@ test('link pede o aviso automático (webhook) da InfinitePay', async () => {
   calls = [];
   orderReply = { code: 'AV-ABCDEFGH-1234', status: 'aguardando_pagamento', total_cents: 15980 };
   await call(handler, { code: 'AV-ABCDEFGH-1234', email: 'a@b.com' });
-  assert.deepEqual(calls[1].body.webhook, { url: 'https://loja-duavesso.vercel.app/api/pagamento?origem=webhook', events: ['paid'] });
+  assert.deepEqual(calls[1].body.webhook, { url: 'https://duavesso.co/api/pagamento?origem=webhook', events: ['paid'] });
 });
 
 test('pagamento conferido é gravado no pedido com forma e parcelas', async () => {

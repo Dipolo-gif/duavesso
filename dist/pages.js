@@ -24,7 +24,7 @@ export function setBrandList(rows){if(!Array.isArray(rows))return;const live=row
  BRAND_LIST=[...live,...BRANDS.filter(b=>b.exclusive&&!b.off&&!seen.has(b.slug)).map(brandFromStatic)];}
 export function upsertBrandRow(row){const b=brandFromRow(row);BRAND_LIST=[...BRAND_LIST.filter(x=>x.slug!==b.slug),b];}
 
-export const SITE='https://loja-duavesso.vercel.app/';
+export const SITE='https://duavesso.co/';
 const SECTIONS=['#inicio','#edicoes','#novidades','#promocoes','#marcas-home','#colecao','#sobre'];
 const HOME_DESCRIPTION='Marketplace de marcas autorais de camisetas: cada marca com estampa, identidade e loja próprias, produzidas sob demanda e entregues pela duavesso. E um estúdio para criar a sua camiseta personalizada a partir de 1 peça.';
 const HOME_IMAGE={image:'assets/og-duavesso.jpg',imageAlt:'duavesso, marketplace de marcas autorais de camisetas'};

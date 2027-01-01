@@ -2,7 +2,7 @@
 
 Loja em português com catálogo, filtro, busca, ordenação, tamanhos, sacola, checkout, histórico de pedidos e estúdio de estampas (criar na hora ou descrever a ideia). Site estático publicado na Vercel; catálogo, pedidos, artes e newsletter no Supabase.
 
-- Site: https://loja-duavesso.vercel.app/
+- Site: https://duavesso.co/
 - Publicação: a Vercel publica `dist/` a cada push na `main`. O workflow de CI roda `npm audit`, `npm test` e `npm run validate` em todo push e em todo pull request.
 
 ## Executar

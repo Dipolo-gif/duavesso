@@ -21,7 +21,7 @@ for(const id of ['inicio','colecao','sobre','studio-view','design-form','design-
 assert(app.includes('e.preventDefault()'),'Checkout must not submit personal data to a server');
 const css=await readFile('dist/styles.css','utf8');
 assert(css.includes('prefers-reduced-motion'),'Reduced-motion support required');
-const SITE='https://loja-duavesso.vercel.app/';
+const SITE='https://duavesso.co/';
 for(const f of ['dist/robots.txt','dist/sitemap.xml','dist/llms.txt'])await access(f);
 assert((await readFile('dist/robots.txt','utf8')).includes(SITE+'sitemap.xml'),'robots.txt must point to the sitemap');
 const sitemap=await readFile('dist/sitemap.xml','utf8');

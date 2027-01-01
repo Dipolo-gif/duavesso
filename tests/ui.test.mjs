@@ -422,7 +422,7 @@ test('real addresses: product link opens over the shop, closing returns, history
  assert(doc.querySelector('#product-dialog').open,'link direto abre a ficha');
  assert.equal(doc.querySelector('#shop-view').hidden,false,'a loja fica por trás');
  assert.equal(doc.title,'Heavy · Do Avesso · camiseta oversized · Marileus');
- assert.equal(doc.querySelector('link[rel="canonical"]').href,'https://loja-duavesso.vercel.app/produto/heavy-avesso');
+ assert.equal(doc.querySelector('link[rel="canonical"]').href,'https://duavesso.co/produto/heavy-avesso');
  doc.querySelector('#product-dialog').close();
  assert.equal(loc(),'/','ao fechar, volta para a loja');assert.match(doc.title,/^duavesso · /);
  s.click('button[data-product="heavy-faces"]');

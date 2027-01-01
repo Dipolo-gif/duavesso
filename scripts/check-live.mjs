@@ -6,7 +6,7 @@
 import {readFileSync} from 'node:fs';
 import {PRODUCTS} from '../dist/commerce.js';
 
-const SITE=process.env.SITE||'https://loja-duavesso.vercel.app/';
+const SITE=process.env.SITE||'https://duavesso.co/';
 const api=readFileSync(new URL('../dist/api.js',import.meta.url),'utf8');
 const SUPABASE_URL=api.match(/SUPABASE_URL='([^']+)'/)[1];
 const KEY=api.match(/SUPABASE_KEY='(sb_publishable_[\w-]+)'/)[1]; // chave pública, a mesma do site

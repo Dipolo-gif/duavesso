@@ -16,7 +16,7 @@ const HANDLE = (process.env.INFINITEPAY_HANDLE || '').trim().replace(/^\$/, '');
 // Senha que só o servidor conhece; o banco guarda apenas o hash (migração 0023).
 const SECRET = (process.env.PAGAMENTO_SEGREDO || '').trim();
 
-const SITE = 'https://loja-duavesso.vercel.app';
+const SITE = 'https://duavesso.co';
 const SUPABASE_URL = 'https://bkyzkighkuswsssvicpy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9rzjsC4wmHSmBxlKZfIwJg_SlDprprm'; // chave pública, a mesma de dist/api.js
 const INFINITEPAY = 'https://api.checkout.infinitepay.io';
