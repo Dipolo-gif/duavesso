@@ -1614,11 +1614,68 @@ async function busy(form,work){
 }
 $('#login-form').addEventListener('submit',e=>{
  e.preventDefault();const form=e.target;if(!form.reportValidity())return;
- busy(form,async()=>{const user=await signIn(form.elements.namedItem('email').value.trim(),form.elements.namedItem('password').value);form.reset();closeDialog($('#auth-dialog'));toast(`Bem-vindo de volta, ${firstName(user)}.`);});
+ busy(form,async()=>{const user=await signIn(form.elements.namedItem('email').value.trim(),form.elements.namedItem('password').value);resetPwForm(form);closeDialog($('#auth-dialog'));toast(`Bem-vindo de volta, ${firstName(user)}.`);});
 });
+// Senhas: mostrar/ocultar, aviso de Caps Lock, força da senha e confirmação (cadastro e nova senha)
+const PW_LEVELS=['Muito fraca','Fraca','Média','Boa','Forte'];
+function pwChecks(v){return {len:v.length>=8,letter:/[A-Za-zÀ-ÿ]/.test(v),number:/\d/.test(v),mix:(/[a-zà-ÿ]/.test(v)&&/[A-ZÀ-Ý]/.test(v))||/[^A-Za-zÀ-ÿ0-9]/.test(v)};}
+function pwScore(v){
+ if(!v)return -1;const c=pwChecks(v);
+ if(/^(.)\1+$/.test(v)||/^(?:12345678|123456789|87654321|abcdefgh|qwertyui|senha123|password|duavesso)/i.test(v))return 0;
+ let n=(c.len?1:0)+(c.letter&&c.number?1:0)+(c.mix?1:0)+(v.length>=12?1:0);
+ if(!c.len||!c.letter||!c.number)n=Math.min(n,1);
+ return Math.max(0,Math.min(4,n));
+}
+function updatePwMeter(form){
+ const input=form.elements.namedItem('password'),meter=$('.pw-meter',form);if(!input||!meter)return;
+ const v=input.value,sc=pwScore(v),c=pwChecks(v);
+ meter.dataset.level=String(sc);
+ $('.pw-level',meter).textContent=sc<0?'Digite uma senha':`Força: ${PW_LEVELS[sc]}`;
+ $$('.pw-rules li',form).forEach(li=>li.classList.toggle('ok',!!c[li.dataset.rule]));
+ updatePwMatch(form);
+}
+function updatePwMatch(form){
+ const a=form.elements.namedItem('password'),b=form.elements.namedItem('password2'),msg=$('.pw-match',form);if(!a||!b||!msg)return;
+ if(!b.value){msg.hidden=true;b.removeAttribute('aria-invalid');return;}
+ const ok=a.value===b.value;msg.hidden=false;msg.className=`pw-match ${ok?'ok':'bad'}`;msg.textContent=ok?'✓ As senhas são iguais':'As senhas não são iguais';
+ b.setAttribute('aria-invalid',String(!ok));
+}
+function pwProblem(form){
+ const a=form.elements.namedItem('password'),b=form.elements.namedItem('password2'),c=pwChecks(a.value);
+ if(!c.len||!c.letter||!c.number)return [a,'A senha precisa ter pelo menos 8 caracteres, com letras e números.'];
+ if(pwScore(a.value)===0)return [a,'Essa senha é fácil de adivinhar. Escolha outra.'];
+ if(b&&a.value!==b.value)return [b,'As duas senhas não são iguais. Confira e digite de novo.'];
+ return null;
+}
+$$('#auth-dialog .pw-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+ const input=btn.parentElement.querySelector('input'),show=input.type==='password';
+ input.type=show?'text':'password';btn.setAttribute('aria-pressed',String(show));btn.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');
+ btn.classList.toggle('on',show);input.focus({preventScroll:true});const n=input.value.length;try{input.setSelectionRange(n,n);}catch{}
+}));
+$$('#auth-dialog .pw-field input').forEach(input=>{
+ const caps=input.closest('label').querySelector('.pw-caps');
+ const check=e=>{if(caps&&e.getModifierState)caps.hidden=!e.getModifierState('CapsLock');};
+ input.addEventListener('keydown',check);input.addEventListener('keyup',check);input.addEventListener('blur',()=>{if(caps)caps.hidden=true;});
+ input.addEventListener('input',()=>updatePwMeter(input.form));
+});
+// Volta a esconder as senhas e zera o medidor quando o formulário é limpo
+function resetPwForm(form){form.reset();$$('.pw-field input',form).forEach(i=>i.type='password');$$('.pw-toggle',form).forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Mostrar senha');});$$('.pw-caps',form).forEach(c=>c.hidden=true);updatePwMeter(form);}
+// E-mail: sugere a correção de erros comuns de digitação (gmail.con, hotmal.com…)
+const EMAIL_FIX={'gmail.con':'gmail.com','gmail.co':'gmail.com','gmal.com':'gmail.com','gmial.com':'gmail.com','gamil.com':'gmail.com','gnail.com':'gmail.com','gmail.com.br':'gmail.com','gmaill.com':'gmail.com','hotmail.con':'hotmail.com','hotmal.com':'hotmail.com','hotmai.com':'hotmail.com','hotmial.com':'hotmail.com','homail.com':'hotmail.com','outlok.com':'outlook.com','outlook.con':'outlook.com','yahoo.con':'yahoo.com','yaho.com.br':'yahoo.com.br','icloud.con':'icloud.com','iclould.com':'icloud.com'};
+function emailSuggestion(v){const m=v.trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/);return m&&EMAIL_FIX[m[2]]?`${m[1]}@${EMAIL_FIX[m[2]]}`:null;}
+{const f=$('#signup-form'),email=f.elements.namedItem('email'),box=$('.field-error[data-for=email]',f);
+ const show=()=>{const sug=emailSuggestion(email.value);box.hidden=!sug;if(sug)box.innerHTML=`Você quis dizer <button type="button" class="text-button">${esc(sug)}</button>?`;};
+ email.addEventListener('blur',show);email.addEventListener('input',()=>{if(!box.hidden)show();});
+ box.addEventListener('click',e=>{if(e.target.closest('button')){email.value=emailSuggestion(email.value)||email.value;box.hidden=true;email.focus();}});}
 $('#signup-form').addEventListener('submit',e=>{
- e.preventDefault();const form=e.target;if(!form.reportValidity())return;
- busy(form,async()=>{const result=await signUp(form.elements.namedItem('email').value.trim(),form.elements.namedItem('password').value,form.elements.namedItem('name').value.trim());form.reset();if(result.confirmed){closeDialog($('#auth-dialog'));toast('Conta criada. Bem-vindo à duavesso.');}else setAuthStatus('Conta criada! Enviamos um e-mail de confirmação. Abra o link para ativar e depois entre aqui.','ok');});
+ e.preventDefault();const form=e.target,el=n=>form.elements.namedItem(n);
+ const fail=(input,msg)=>{setAuthStatus(msg,'error');input.focus();};
+ if(el('name').value.trim().length<2)return fail(el('name'),'Digite o seu nome.');
+ if(!el('email').checkValidity()||!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(el('email').value.trim()))return fail(el('email'),'Digite um e-mail válido, como nome@gmail.com.');
+ const bad=pwProblem(form);if(bad)return fail(bad[0],bad[1]);
+ if(!el('terms').checked)return fail(el('terms'),'Para criar a conta, marque que você concorda com a Política de Privacidade.');
+ setAuthStatus('');
+ busy(form,async()=>{const result=await signUp(el('email').value.trim(),el('password').value,el('name').value.trim());resetPwForm(form);if(result.confirmed){closeDialog($('#auth-dialog'));toast('Conta criada. Bem-vindo à duavesso.');}else setAuthStatus('Conta criada! Enviamos um e-mail de confirmação. Abra o link para ativar e depois entre aqui.','ok');});
 });
 $('#forgot-password').addEventListener('click',async()=>{
  const email=$('#login-form input[name=email]').value.trim();
@@ -1626,8 +1683,8 @@ $('#forgot-password').addEventListener('click',async()=>{
  try{await resetPassword(email);setAuthStatus('Se existir conta com este e-mail, você recebe um link para criar uma nova senha.','ok');}catch(error){setAuthStatus(error.message,'error');}
 });
 $('#password-form').addEventListener('submit',e=>{
- e.preventDefault();const form=e.target;if(!form.reportValidity())return;
- busy(form,async()=>{await updatePassword(form.elements.namedItem('password').value);form.reset();closeDialog($('#auth-dialog'));toast('Senha atualizada.');});
+ e.preventDefault();const form=e.target;const bad=pwProblem(form);if(bad){setAuthStatus(bad[1],'error');bad[0].focus();return;}
+ busy(form,async()=>{await updatePassword(form.elements.namedItem('password').value);resetPwForm(form);closeDialog($('#auth-dialog'));toast('Senha atualizada.');});
 });
 $('#google-signin').addEventListener('click',()=>{setAuthStatus('Redirecionando para o Google…');signInWithGoogle().catch(error=>setAuthStatus(error.message,'error'));});
 

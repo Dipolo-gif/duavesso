@@ -179,6 +179,13 @@ test('accounts: signup asks for confirmation, login updates header, account list
  assert.equal(s.doc.querySelector('#open-auth').hidden,false);assert.equal(s.doc.querySelector('#open-account').hidden,true);
  s.click('#open-auth');assert(s.doc.querySelector('#auth-dialog').open);s.click('[data-auth-tab="signup"]');
  const signup=s.doc.querySelector('#signup-form');signup.elements.namedItem('name').value='Nova';signup.elements.namedItem('email').value='nova@example.com';signup.elements.namedItem('password').value='senha1234';
+ signup.elements.namedItem('password2').value='senha9999';signup.elements.namedItem('terms').checked=true;
+ signup.dispatchEvent(new s.w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,20));
+ assert(s.doc.querySelector('#auth-status').textContent.includes('não são iguais'),'recusa senhas diferentes');
+ signup.elements.namedItem('password2').value='senha1234';signup.elements.namedItem('terms').checked=false;
+ signup.dispatchEvent(new s.w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,20));
+ assert(s.doc.querySelector('#auth-status').textContent.includes('Política de Privacidade'),'exige o aceite');
+ signup.elements.namedItem('terms').checked=true;
  signup.dispatchEvent(new s.w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,20));
  assert(s.doc.querySelector('#auth-status').textContent.includes('confirma'));assert.equal(s.w.localStorage.getItem('duavesso.session.v1'),null);
  s.click('[data-auth-tab="login"]');const login=s.doc.querySelector('#login-form');login.elements.namedItem('email').value='nova@example.com';login.elements.namedItem('password').value='errada123';
