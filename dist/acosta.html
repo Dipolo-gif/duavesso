@@ -25,13 +25,15 @@
   <symbol id="anchor" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="8" r="4"/><path d="M24 12v30M15 19h18M8 28c0 8 7 14 16 14s16-6 16-14M8 28l-3 3M8 28l4 2M40 28l3 3M40 28l-4 2"/></g></symbol>
   <symbol id="compass" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M24 7l4 13 13 4-13 4-4 13-4-13-13-4 13-4z"/><circle cx="24" cy="24" r="2.4" fill="currentColor"/></g></symbol>
   <symbol id="razor" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30l22-22c3 0 6 3 6 6L12 36z"/><path d="M12 36l4 4c2 2 5 2 7 0l19-19"/><circle cx="31" cy="11" r="1.6" fill="currentColor"/></g></symbol>
+  <symbol id="scissors" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="36" r="6"/><circle cx="12" cy="12" r="6"/><path d="M17 15l25 21M17 33L42 12"/></g></symbol>
+  <symbol id="comb" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="36" height="8" rx="2"/><path d="M10 22v12M15 22v12M20 22v12M25 22v12M30 22v12M35 22v12M40 22v8"/></g></symbol>
   <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></symbol>
 </svg>
 
 <div class="ribbon" role="note">Coleção nº 01 · Onda e Farol · 4 modelagens</div>
 <header class="top">
   <a class="top-name" href="acosta#topo" aria-label="A Costa Store, início"><img src="assets/acosta-icon.png" alt="" width="40" height="40"><span>A Costa <em>Store</em></span></a>
-  <nav aria-label="Principal"><a href="acosta#marca">A marca</a><a href="acosta#lista">Novidades</a><a class="top-cta" href="acosta#colecao">Coleção</a></nav>
+  <nav aria-label="Principal"><a href="acosta#estampas">Estampas</a><a href="acosta#marca">A marca</a><a class="top-cta" href="acosta#colecao">Comprar</a></nav>
 </header>
 
 <main>
@@ -42,7 +44,7 @@
       <p class="lead">A Costa Store é a linha de camisetas que nasceu dentro da barbearia: o mesmo capricho da cadeira, com alma de porto, farol e beira-mar.</p>
       <div class="actions">
         <a class="btn" href="acosta#colecao">Ver a coleção</a>
-        <a class="link" href="acosta#marca">Conhecer a marca</a>
+        <a class="link" href="acosta#estampas">Ver as estampas</a>
       </div>
     </div>
     <figure class="hero-logo">
@@ -51,38 +53,94 @@
     <svg class="waves" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q60 10 120 40 T240 40 T360 40 T480 40 T600 40 T720 40 T840 40 T960 40 T1080 40 T1200 40 T1320 40 T1440 40 V80 H0Z"/></svg>
   </section>
 
+  <div class="stripes" aria-hidden="true"></div>
   <div class="band" aria-hidden="true"><div class="band-track">
-    <span>Farol</span><svg><use href="#star"/></svg><span>Âncora</span><svg><use href="#star"/></svg><span>Navalha</span><svg><use href="#star"/></svg><span>Rosa dos ventos</span><svg><use href="#star"/></svg><span>Corte na régua</span><svg><use href="#star"/></svg>
-    <span>Farol</span><svg><use href="#star"/></svg><span>Âncora</span><svg><use href="#star"/></svg><span>Navalha</span><svg><use href="#star"/></svg><span>Rosa dos ventos</span><svg><use href="#star"/></svg><span>Corte na régua</span><svg><use href="#star"/></svg>
+    <span>Corte na régua</span><svg><use href="#star"/></svg><span>Navalha</span><svg><use href="#star"/></svg><span>Farol</span><svg><use href="#star"/></svg><span>Barba feita</span><svg><use href="#star"/></svg><span>Âncora</span><svg><use href="#star"/></svg><span>Beira-mar</span><svg><use href="#star"/></svg>
+    <span>Corte na régua</span><svg><use href="#star"/></svg><span>Navalha</span><svg><use href="#star"/></svg><span>Farol</span><svg><use href="#star"/></svg><span>Barba feita</span><svg><use href="#star"/></svg><span>Âncora</span><svg><use href="#star"/></svg><span>Beira-mar</span><svg><use href="#star"/></svg>
   </div></div>
 
-  <section class="brand wrap" id="marca" aria-labelledby="marca-titulo">
-    <div class="brand-head r">
-      <p class="kicker">A marca</p>
-      <h2 id="marca-titulo">Quem sai da cadeira sai diferente. A camiseta acompanha.</h2>
-      <p>Barbearia é ponto de encontro: conversa boa, corte na régua e aquele cuidado com o detalhe. A Costa Store leva esse jeito para a roupa, com estética clássica de barbearia e o azul do mar.</p>
+  <section class="prints" id="estampas" aria-labelledby="est-titulo">
+    <div class="wrap">
+      <header class="prints-head r"><p class="kicker">As estampas</p><h2 id="est-titulo">Duas histórias pra vestir nas costas.</h2></header>
+  <article class="print">
+      <div class="print-media r">
+        <div class="print-photo"><picture><source type="image/webp" srcset="assets/acosta-onda-bulk-preto-1-400.webp 400w, assets/acosta-onda-bulk-preto-1-800.webp 800w, assets/acosta-onda-bulk-preto-1-1024.webp 1024w" sizes="(max-width:900px) 90vw, 520px"><img src="assets/acosta-onda-bulk-preto-1-1024.jpg" alt="Onda: costas da camiseta" width="1024" height="1536" loading="lazy"></picture></div>
+        <figure class="print-zoom"><picture><source type="image/webp" srcset="assets/acosta-estampa-onda.webp"><img src="assets/acosta-estampa-onda.jpg" alt="Detalhe da estampa Onda" width="600" height="600" loading="lazy"></picture><figcaption>detalhe das costas</figcaption></figure>
+      </div>
+      <div class="print-copy r">
+        <p class="print-num">Estampa nº 01</p>
+        <h3>Onda</h3>
+        <p class="print-text">Uma onda quebrando no fim da tarde, o sol se pondo atrás e a areia pegando fogo. Cor de pôr do sol, contorno firme e o nome da casa por cima, do jeito que se pinta numa prancha.</p>
+        <dl class="print-spec"><div><dt>Costas</dt><dd>Quadro grande com ACOSTA em cima e STORE embaixo</dd></div><div><dt>Peito</dt><dd>O mesmo quadro, em miniatura</dd></div><div><dt>Cores da arte</dt><dd class="palette"><i style="background:#123a63"></i><i style="background:#1f7a8c"></i><i style="background:#f2c14e"></i><i style="background:#e4683a"></i><i style="background:#f3e4c6"></i></dd></div></dl>
+        <p class="print-label">Na camiseta preta, off white ou cinza</p>
+        <ul class="print-tones"><li><img src="assets/acosta-onda-bulk-preto-1-400.webp" alt="" width="400" height="600" loading="lazy"><span>Preta</span></li><li><img src="assets/acosta-onda-bulk-offwhite-1-400.webp" alt="" width="400" height="600" loading="lazy"><span>Off white</span></li><li><img src="assets/acosta-onda-bulk-cinza-1-400.webp" alt="" width="400" height="600" loading="lazy"><span>Cinza</span></li></ul>
+        <a class="btn" href="produto/acosta-onda">Quero a Onda</a>
+      </div>
+    </article>
+  <article class="print print-rev">
+      <div class="print-media r">
+        <div class="print-photo"><picture><source type="image/webp" srcset="assets/acosta-farol-suedine-preto-1-400.webp 400w, assets/acosta-farol-suedine-preto-1-800.webp 800w, assets/acosta-farol-suedine-preto-1-1024.webp 1024w" sizes="(max-width:900px) 90vw, 520px"><img src="assets/acosta-farol-suedine-preto-1-1024.jpg" alt="Farol: costas da camiseta" width="1024" height="1536" loading="lazy"></picture></div>
+        <figure class="print-zoom"><picture><source type="image/webp" srcset="assets/acosta-estampa-farol.webp"><img src="assets/acosta-estampa-farol.jpg" alt="Detalhe da estampa Farol" width="600" height="600" loading="lazy"></picture><figcaption>detalhe das costas</figcaption></figure>
+      </div>
+      <div class="print-copy r">
+        <p class="print-num">Estampa nº 02</p>
+        <h3>Farol</h3>
+        <p class="print-text">A placa da casa com o farol em cima, como nas fachadas de barbearia antiga, e embaixo o mar batendo nas pedras ao pé de outro farol. Traço de gravura, todo em azul.</p>
+        <dl class="print-spec"><div><dt>Costas</dt><dd>A placa da A Costa Store, o farol e o mar</dd></div><div><dt>Peito</dt><dd>O brasão pequeno, igual ao da placa</dd></div><div><dt>Cores da arte</dt><dd class="palette"><i style="background:#0f2a47"></i><i style="background:#2d5b8a"></i><i style="background:#8fb3cf"></i><i style="background:#e9e1cf"></i></dd></div></dl>
+        <p class="print-label">Na camiseta preta, off white ou cinza</p>
+        <ul class="print-tones"><li><img src="assets/acosta-farol-bulk-preto-1-400.webp" alt="" width="400" height="600" loading="lazy"><span>Preta</span></li><li><img src="assets/acosta-farol-bulk-offwhite-1-400.webp" alt="" width="400" height="600" loading="lazy"><span>Off white</span></li><li><img src="assets/acosta-farol-bulk-cinza-1-400.webp" alt="" width="400" height="600" loading="lazy"><span>Cinza</span></li></ul>
+        <a class="btn" href="produto/acosta-farol">Quero o Farol</a>
+      </div>
+    </article>
     </div>
-    <ul class="pillars">
-      <li class="r"><svg aria-hidden="true"><use href="#razor"/></svg><h3>Nascida na barbearia</h3><p>Cada peça carrega o capricho de quem trabalha no detalhe, da navalha ao acabamento.</p></li>
-      <li class="r"><svg aria-hidden="true"><use href="#compass"/></svg><h3>Referência, como um farol</h3><p>Estampas com farol, âncora e rosa dos ventos: símbolos de quem sabe pra onde vai.</p></li>
-      <li class="r"><svg aria-hidden="true"><use href="#anchor"/></svg><h3>Feita pra durar</h3><p>Estampa em DTF têxtil, que fica no tecido e aguenta lavagem. Peça pra usar muito, não pra guardar.</p></li>
-    </ul>
+  </section>
+
+  <section class="house" id="marca" aria-labelledby="marca-titulo">
+    <div class="wrap house-grid">
+      <div class="pole" aria-hidden="true"><span class="pole-cap"></span><span class="pole-glass"><span></span></span><span class="pole-cap"></span></div>
+      <div class="house-copy r">
+        <p class="kicker">A marca</p>
+        <h2 id="marca-titulo" class="sr">A marca</h2>
+        <blockquote>Corte na régua, conversa boa e o mar logo ali.</blockquote>
+        <p>A A Costa Store nasceu dentro da barbearia, entre uma navalhada e outra. Quem senta na cadeira sabe: o acabamento é que faz o corte. A gente leva esse mesmo cuidado pra camiseta, com a cara das placas antigas de barbearia e o azul do mar.</p>
+        <ul class="tools" aria-label="Da bancada">
+          <li><svg aria-hidden="true"><use href="#razor"/></svg>navalha</li>
+          <li><svg aria-hidden="true"><use href="#scissors"/></svg>tesoura</li>
+          <li><svg aria-hidden="true"><use href="#comb"/></svg>pente</li>
+          <li><svg aria-hidden="true"><use href="#anchor"/></svg>âncora</li>
+        </ul>
+      </div>
+      <aside class="sign r" aria-label="Regras da casa">
+        <p class="sign-top">Regras da casa</p>
+        <ol>
+          <li><span>I</span>Cadeira boa, conversa melhor.</li>
+          <li><span>II</span>Detalhe é tudo, do degradê ao acabamento da gola.</li>
+          <li><span>III</span>Camiseta boa é a que você usa até gastar.</li>
+        </ol>
+        <p class="sign-foot">A Costa Store</p>
+      </aside>
+    </div>
   </section>
 
   <section class="collection" id="colecao" aria-labelledby="col-titulo">
     <div class="wrap">
       <div class="col-head r">
         <p class="kicker">Coleção nº 01</p>
-        <h2 id="col-titulo">Duas estampas. Quatro modelagens.</h2>
-        <p>Escolha a estampa e, na peça, a modelagem e a cor: oversized marmorizada, bulk ou suedine (preta, off white ou cinza), ou t-shirt tradicional (preta ou off white).</p>
+        <h2 id="col-titulo">Escolha a estampa, a modelagem e a cor.</h2>
+      </div>
+      <div class="board r">
+        <div class="board-in">
+          <p class="board-title"><svg aria-hidden="true"><use href="#scissors"/></svg> Tabela da casa <svg aria-hidden="true"><use href="#scissors"/></svg></p>
+          <ul class="menu">
+            <li><span class="m-name">Oversized Marmorizada<small>lavagem com manchas únicas · preta, off white, cinza</small></span><span class="m-dots" aria-hidden="true"></span><span class="m-price" data-price>R$ 150</span></li>
+            <li><span class="m-name">Oversized Bulk<small>malha encorpada e estruturada · preta, off white, cinza</small></span><span class="m-dots" aria-hidden="true"></span><span class="m-price" data-price>R$ 150</span></li>
+            <li><span class="m-name">Oversized Suedine<small>toque macio e aveludado · preta, off white, cinza</small></span><span class="m-dots" aria-hidden="true"></span><span class="m-price" data-price>R$ 150</span></li>
+            <li><span class="m-name">T-shirt<small>corte tradicional · preta, off white</small></span><span class="m-dots" aria-hidden="true"></span><span class="m-price" data-price>R$ 150</span></li>
+          </ul>
+          <p class="board-foot">Estampa Onda ou Farol · tamanhos P ao GG · Pix ou cartão</p>
+        </div>
       </div>
       <div class="col-grid" id="col-grid"></div>
-      <ul class="fits r" aria-label="Modelagens">
-        <li><b>Oversized Marmorizada</b>lavagem com manchas únicas</li>
-        <li><b>Oversized Bulk</b>malha encorpada e estruturada</li>
-        <li><b>Oversized Suedine</b>toque macio e aveludado</li>
-        <li><b>T-shirt</b>corte tradicional</li>
-      </ul>
     </div>
   </section>
 

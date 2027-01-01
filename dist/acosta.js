@@ -11,6 +11,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const own=PRODUCTS.filter(p=>p.brand==='acosta');
 const pic=(name,alt)=>`<picture><source type="image/webp" srcset="assets/${name}-400.webp 400w, assets/${name}-800.webp 800w" sizes="(max-width:900px) 90vw, 520px"><img src="assets/${name}-1024.jpg" alt="${alt}" width="1024" height="1536" loading="lazy"></picture>`;
 function paintCards(){
+ $$('[data-price]').forEach(el=>{el.textContent=money(Math.min(...own.map(p=>p.price))).replace(',00','');});
  $('#col-grid').innerHTML=own.map(p=>{const v=p.variants.find(x=>x.base==='bulk-black')||p.variants[0],alt=p.variants.find(x=>x.base==='bulk-white')||v;
   return `<a class="piece r" href="produto/${p.id}"><div class="piece-img">${pic(v.photos[0],`${p.name}: costas`)}<span class="piece-alt">${pic(alt.photos[0],'')}</span></div><div class="piece-meta"><h3>${p.name}</h3><span class="piece-price">${money(p.price)}</span></div><p>${p.description.split('. ')[0]}.</p><span class="piece-cta">Escolher modelagem e cor →</span></a>`;}).join('');
 }
