@@ -17,7 +17,7 @@ export function button(href, label) {
 }
 
 // Layout: faixa de pré-visualização, logo, conteúdo em cartão branco, rodapé.
-export function layout({ preheader = '', eyebrow = '', title = '', body = '', hero = '', footerNote = '' }) {
+export function layout({ preheader = '', eyebrow = '', title = '', body = '', hero = '', footerNote = '', simpleFooter = false }) {
   return `<!doctype html>
 <html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -42,7 +42,7 @@ export function layout({ preheader = '', eyebrow = '', title = '', body = '', he
   </td></tr>
   <tr><td align="center" style="padding:26px 20px 0;font-family:${FONT};font-size:12px;line-height:1.7;color:${MUTED};">
     ${footerNote ? `<p style="margin:0 0 12px;">${footerNote}</p>` : ''}
-    <p style="margin:0 0 6px;"><a href="${SITE}" style="color:${INK};font-weight:700;text-decoration:none;">duavesso.co</a> &nbsp;·&nbsp; <a href="${SITE}/marcas" style="color:${MUTED};text-decoration:none;">Marcas</a> &nbsp;·&nbsp; <a href="${SITE}/privacidade" style="color:${MUTED};text-decoration:none;">Privacidade</a></p>
+    ${simpleFooter ? '' : `<p style="margin:0 0 6px;"><a href="${SITE}" style="color:${INK};font-weight:700;text-decoration:none;">duavesso.co</a> &nbsp;·&nbsp; <a href="${SITE}/marcas" style="color:${MUTED};text-decoration:none;">Marcas</a> &nbsp;·&nbsp; <a href="${SITE}/privacidade" style="color:${MUTED};text-decoration:none;">Privacidade</a></p>`}
     <p style="margin:0;">Duavesso · Marketplace de marcas autorais de camisetas · Natal/RN</p>
   </td></tr>
 </table>
@@ -109,38 +109,29 @@ export const supabaseTemplates = {
 };
 
 // ---------- Boas-vindas (enviado pelo site depois que o e-mail é confirmado) ----------
+// Simples e pessoal de propósito (sem foto grande, um link só): assim o Gmail tende a
+// entregar na caixa Principal, e não em Promoções.
 export function welcomeEmail({ name = '', marketing = false } = {}) {
   const first = esc(String(name).trim().split(/\s+/)[0] || '');
-  const card = (href, tag, title, text) => `<td valign="top" width="33%" style="padding:6px;">
-<a href="${href}" style="display:block;text-decoration:none;background:${PAPER};border-radius:12px;padding:16px 14px;">
-<span style="display:block;font-family:${FONT};font-size:10px;font-weight:700;letter-spacing:.14em;color:${BLUE};">${tag}</span>
-<span style="display:block;margin-top:6px;font-family:${FONT};font-size:15px;font-weight:800;color:${INK};">${title}</span>
-<span style="display:block;margin-top:4px;font-family:${FONT};font-size:12px;line-height:1.5;color:${MUTED};">${text}</span></a></td>`;
   const html = layout({
-    preheader: 'Sua conta está ativa. Conheça as marcas autorais da Duavesso.',
-    hero: `${SITE}/email/boas-vindas.jpg`,
-    eyebrow: 'Conta ativada',
-    title: first ? `Boas-vindas, ${first}!` : 'Boas-vindas à Duavesso!',
-    body: p('Sua conta está ativa. A Duavesso é um marketplace de <strong>marcas autorais de camisetas</strong>: cada marca com sua identidade, estampa em DTF e caimento pensado, produzidas sob demanda e entregues por nós.')
-      + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px -6px 14px;"><tr>
-${card(`${SITE}/marcas`, 'MARCAS', 'Conheça as marcas', 'Geek, esporte, música e mais.')}
-${card(`${SITE}/estudio`, 'ESTÚDIO', 'Crie a sua', 'Sua estampa a partir de 1 peça.')}
-${card(`${SITE}/#novidades`, 'NOVIDADES', 'Lançamentos', 'As peças que acabaram de chegar.')}
-</tr></table>`
-      + button(`${SITE}/marcas`, 'Ver as marcas')
-      + small(marketing
-        ? 'Você escolheu receber novidades e promoções por e-mail. Dá para sair da lista quando quiser, pelo link no fim de cada e-mail ou em Minha conta.'
-        : 'Quer saber primeiro das promoções e lançamentos? Ative os e-mails de novidades em <a href="' + SITE + '" style="color:' + BLUE + ';">Minha conta</a>.'),
-    footerNote: 'E-mail automático: as respostas a este endereço não são lidas.',
+    preheader: 'Sua conta está ativa.',
+    title: first ? `Oi, ${first}! Sua conta está ativa.` : 'Sua conta está ativa.',
+    body: p('Que bom ter você com a gente. Agora, quando comprar logado, você acompanha seus pedidos, o endereço fica salvo para as próximas compras e as estampas que criar no estúdio ficam guardadas na sua conta.')
+      + p(`Para entrar é só acessar <a href="${SITE}" style="color:${BLUE};font-weight:700;">duavesso.co</a> com o seu e-mail.`)
+      + p(marketing
+        ? 'Como você pediu, vamos avisar por e-mail quando tiver novidade ou promoção. Dá para desligar quando quiser em Minha conta.'
+        : 'Se quiser saber primeiro das novidades e promoções, é só ligar essa opção em Minha conta.', 'margin:0;')
+      + `<p style="margin:26px 0 0;font-size:16px;line-height:1.6;color:#3a3b40;">Até breve,<br><strong style="color:${INK};">Equipe Duavesso</strong></p>`,
+    footerNote: 'E-mail automático sobre a sua conta em duavesso.co. As respostas não são lidas.',
+    simpleFooter: true,
   });
-  const text = `${first ? `Boas-vindas, ${first}!` : 'Boas-vindas à Duavesso!'}
+  const text = `${first ? `Oi, ${first}! Sua conta está ativa.` : 'Sua conta está ativa.'}
 
-Sua conta está ativa. A Duavesso é um marketplace de marcas autorais de camisetas.
+Que bom ter você com a gente. Agora, quando comprar logado, você acompanha seus pedidos, o endereço fica salvo para as próximas compras e as estampas que criar no estúdio ficam guardadas na sua conta.
 
-Conheça as marcas: ${SITE}/marcas
-Crie a sua camiseta: ${SITE}/estudio
+Para entrar é só acessar ${SITE} com o seu e-mail.
 
-Dúvidas: duavesso.co@gmail.com
-Duavesso · ${SITE}`;
+Até breve,
+Equipe Duavesso`;
   return { subject: first ? `${first}, sua conta na Duavesso está ativa` : 'Sua conta na Duavesso está ativa', html, text };
 }

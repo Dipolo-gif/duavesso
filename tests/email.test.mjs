@@ -42,7 +42,7 @@ test('boas-vindas: confere no banco, envia e põe na lista quem aceitou promoç�
   assert.deepEqual(mail.body.to, ['elder@gmail.com']);
   assert.equal(mail.body.from, 'Duavesso <nao-responder@duavesso.co>');
   assert.match(mail.body.subject, /Elder/);
-  assert.match(mail.body.html, /Boas-vindas, Elder!/);
+  assert.match(mail.body.html, /Oi, Elder! Sua conta está ativa\./);
   const sync = calls.find(c => c.url.startsWith('https://api.resend.com/contacts/'));
   assert.equal(sync.method, 'PATCH'); assert.equal(sync.body.unsubscribed, false);
 });
