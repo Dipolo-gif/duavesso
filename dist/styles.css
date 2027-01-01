@@ -1082,8 +1082,11 @@ a{-webkit-user-drag:none}
 .section-heading>:first-child{order:0}.section-heading>:not(:first-child){order:2}
 .section-heading::before{content:'';order:1;flex:1;min-width:32px;height:2px;margin-bottom:.7em;color:var(--blue);background:var(--stitch)}
 .section-sub{max-width:540px;margin-top:14px;font-size:15px;color:var(--muted)}
-.tag-label{display:inline-flex;align-items:center;position:relative;padding:8px 14px;background:var(--ink);color:#fff;font:700 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.tag-label{display:inline-flex;align-items:center;position:relative;padding:8px 17px;background:var(--ink);color:#fff;font:700 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.tag-label::before,.tag-label::after{content:'';position:absolute;top:4px;bottom:4px;border-left:1px dashed #ffffff8c}
+.tag-label::before{left:5px}.tag-label::after{right:5px}
 .tag-light,.hero .tag-label{background:#fff;color:var(--ink)}
+.tag-light::before,.tag-light::after,.hero .tag-label::before,.hero .tag-label::after{border-color:#16171966}
 
 /* Topo: a última linha do título chega do avesso (espelhada, só o contorno) e vira para o direito, uma vez */
 .hero{height:auto;min-height:min(780px,calc(100svh - 124px));display:flex;flex-direction:column;justify-content:center}
@@ -1113,7 +1116,7 @@ a{-webkit-user-drag:none}
 .mk-join:hover::before,.mk-join:focus-visible::before{border-color:#fff}
 .mk-join:hover .mk-join-text,.mk-join:hover .mk-join-cta,.mk-join:focus-visible .mk-join-text,.mk-join:focus-visible .mk-join-cta{color:#fff}
 .mk-join:hover .mk-join-cta{gap:16px}
-.mk-join:hover .tag-label{background:#fff;color:var(--blue)}
+.mk-join:hover .tag-label{background:#fff;color:var(--blue)}.mk-join:hover .tag-label::before,.mk-join:hover .tag-label::after{border-color:#1737bc80}
 
 /* Nova coleção: um retalho costurado */
 .mk-soon{padding:60px 56px}
