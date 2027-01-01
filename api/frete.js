@@ -150,7 +150,7 @@ async function quote(req, res) {
 
 async function sendShippedEmail(info) {
   if (!RESEND_KEY || !info?.email) return false;
-  const mail = shippedEmail({ name: info.name, code: info.code, tracking: info.tracking, service: info.service });
+  const mail = shippedEmail({ name: info.name, code: info.code, tracking: info.tracking, service: info.service, track_token: info.track_token });
   const r = await call('https://api.resend.com/emails', {
     body: { from: FROM, to: [info.email], subject: mail.subject, html: mail.html, text: mail.text },
     headers: { Authorization: `Bearer ${RESEND_KEY}` },

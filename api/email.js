@@ -5,9 +5,10 @@
 //                                     se aceitou promoções, põe na lista de contatos do Resend.
 //   {tipo:'promocoes',  user_id}   → ligou/desligou promoções em Minha conta: atualiza a lista.
 //   {tipo:'rodape',     email}     → inscrição no rodapé: confere no banco e põe na lista.
+//   {tipo:'pedido-pago', code}     → pagamento aprovado (migração 0026): e-mail de obrigado, uma vez só.
 // Os dados (e-mail, nome, aceite) são lidos do banco com a senha do servidor, então ninguém
 // consegue mandar e-mail para quem quiser chamando esta função.
-import { welcomeEmail } from './_emails.js';
+import { welcomeEmail, orderPaidEmail } from './_emails.js';
 
 const RESEND_KEY = (process.env.RESEND_API_KEY || '').trim();
 const SECRET = (process.env.PAGAMENTO_SEGREDO || '').trim();
@@ -70,6 +71,21 @@ export default async function handler(req, res) {
       }
       const ok = await syncContact(contact.email, contact.name, !!contact.marketing);
       return res.status(ok ? 200 : 502).json({ ok });
+    }
+
+    if (tipo === 'pedido-pago') {
+      const code = String(body.code || '').trim().toUpperCase();
+      if (!/^AV-[A-Z0-9-]{4,40}$/.test(code)) return res.status(400).json({ error: 'Pedido inválido.' });
+      const o = await rpc('email_order', { p_secret: SECRET, p_code: code, p_claim: true });
+      if (!o.ok) { console.error('email_order', o.status, JSON.stringify(o.data)?.slice(0, 200)); return res.status(502).json({ error: 'Banco indisponível.' }); }
+      if (!o.data?.email) return res.status(200).json({ ok: true, ignorado: true }); // já enviado
+      const mail = orderPaidEmail(o.data);
+      const sent = await resend('/emails', {
+        from: FROM, to: [o.data.email],
+        subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: 'tipo', value: 'pedido-pago' }],
+      });
+      if (!sent.ok) console.error('resend pedido-pago', sent.status, JSON.stringify(sent.data)?.slice(0, 300));
+      return res.status(200).json({ ok: sent.ok });
     }
 
     if (tipo === 'rodape') {

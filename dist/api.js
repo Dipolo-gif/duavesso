@@ -301,7 +301,7 @@ export async function updateProfile(profile,previousCPF=null){
  if(result?.ok===false)throw new Error(result.message);
 }
 export async function fetchMyOrders(){
- return handle(await net(`${SUPABASE_URL}/rest/v1/orders?select=code,status,created_at,total_cents,payment,shipping,shipping_label,tracking_code,order_items(name,base,size,qty,unit_price_cents)&order=created_at.desc&limit=20`,{headers:await authHeaders()}));
+ return handle(await net(`${SUPABASE_URL}/rest/v1/orders?select=code,status,created_at,total_cents,payment,shipping,shipping_label,tracking_code,track_token,order_items(name,base,size,qty,unit_price_cents)&order=created_at.desc&limit=20`,{headers:await authHeaders()}));
 }
 export function dataURLToBlob(dataURL){
  const [meta,base64]=dataURL.split(','),type=meta.slice(5,meta.indexOf(';')),binary=atob(base64),bytes=new Uint8Array(binary.length);

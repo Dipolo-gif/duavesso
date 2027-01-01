@@ -138,7 +138,44 @@ Equipe Duavesso`;
 
 // ---------- Pedido enviado (sai quando a etiqueta é gerada no painel) ----------
 export const trackingURL = code => `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(code)}`;
-export function shippedEmail({ name = '', code = '', tracking = '', service = '' } = {}) {
+export const orderURL = token => `${SITE}/?pedido=${encodeURIComponent(token)}`;
+const money = cents => `R$ ${(Math.round(cents) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+
+// ---------- Compra confirmada (sai quando o pagamento é aprovado) ----------
+export function orderPaidEmail(o = {}) {
+  const first = esc(String(o.name || '').trim().split(/\s+/)[0] || '');
+  const link = o.track_token ? orderURL(o.track_token) : SITE;
+  const ship = o.shipping_label || (o.shipping === 'express' ? 'Entrega expressa' : 'Entrega padrão');
+  const pay = o.payment === 'Cartão' ? `Cartão${o.installments > 1 ? ` em ${o.installments}x` : ''}` : (o.payment || '');
+  const row = (l, v, strong = false) => `<tr><td style="padding:6px 0;font-size:15px;color:#3a3b40;">${l}</td><td style="padding:6px 0;font-size:15px;text-align:right;color:${INK};${strong ? 'font-weight:800;' : ''}">${v}</td></tr>`;
+  const items = (o.items || []).map(i => row(`${esc(i.qty)}× ${esc(i.name)}<br><span style="font-size:13px;color:#6b6c72;">${esc([i.color, i.size && `Tam ${i.size}`].filter(Boolean).join(' · '))}</span>`, money(i.unit_price_cents * i.qty))).join('');
+  const html = layout({
+    preheader: `Pedido ${o.code} confirmado. Obrigado pela compra!`,
+    title: first ? `Obrigado pela compra, ${first}!` : 'Obrigado pela compra!',
+    body: p(`Seu pagamento foi aprovado e o pedido <strong>${esc(o.code)}</strong> já está com a gente. Agora ele entra em produção e, quando sair para entrega, você recebe outro e-mail com o código de rastreio.`)
+      + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 18px;border-top:1px solid #e6e6ea;border-bottom:1px solid #e6e6ea;">${items}
+${o.discount_cents ? row('Descontos', `− ${money(o.discount_cents)}`) : ''}${row(esc(ship), o.delivery_cents ? money(o.delivery_cents) : 'Grátis')}${row('Total', money(o.total_cents), true)}</table>`
+      + p(`Pagamento: ${esc(pay)}. Entrega em ${esc(o.city || '')}${o.uf ? ` · ${esc(o.uf)}` : ''}${Number.isInteger(o.shipping_days) ? `, em até ${o.shipping_days} dias úteis depois de pronto` : ''}.`)
+      + button(link, 'Acompanhar pedido')
+      + `<p style="margin:26px 0 0;font-size:16px;line-height:1.6;color:#3a3b40;">Valeu pela confiança,<br><strong style="color:${INK};">Equipe Duavesso</strong></p>`,
+    footerNote: 'E-mail automático sobre o seu pedido em duavesso.co. As respostas não são lidas.',
+    simpleFooter: true,
+  });
+  const text = `${first ? `Obrigado pela compra, ${first}!` : 'Obrigado pela compra!'}
+
+Seu pagamento foi aprovado e o pedido ${o.code} já está com a gente. Quando sair para entrega, você recebe outro e-mail com o código de rastreio.
+
+${(o.items || []).map(i => `${i.qty}x ${i.name} (${i.size}) - ${money(i.unit_price_cents * i.qty)}`).join('\n')}
+${ship}: ${o.delivery_cents ? money(o.delivery_cents) : 'Grátis'}
+Total: ${money(o.total_cents)}
+
+Acompanhe o pedido: ${link}
+
+Equipe Duavesso`;
+  return { subject: `Pedido ${o.code} confirmado`, html, text };
+}
+
+export function shippedEmail({ name = '', code = '', tracking = '', service = '', track_token = '' } = {}) {
   const first = esc(String(name).trim().split(/\s+/)[0] || '');
   const link = tracking ? trackingURL(tracking) : '';
   const html = layout({
@@ -148,7 +185,8 @@ export function shippedEmail({ name = '', code = '', tracking = '', service = ''
       + (tracking
         ? p(`Código de rastreio: <strong>${esc(tracking)}</strong>. Pode levar até um dia útil para as primeiras atualizações aparecerem.`)
           + button(link, 'Acompanhar a entrega')
-        : p('Assim que a transportadora liberar o código de rastreio, ele aparece em “Meus pedidos” no site.'))
+        : p('Assim que a transportadora liberar o código de rastreio, ele aparece na página do pedido.'))
+      + (track_token ? p(`Também dá para ver tudo na <a href="${orderURL(track_token)}" style="color:${BLUE};font-weight:700;">página do seu pedido</a>.`) : '')
       + `<p style="margin:26px 0 0;font-size:16px;line-height:1.6;color:#3a3b40;">Até já,<br><strong style="color:${INK};">Equipe Duavesso</strong></p>`,
     footerNote: 'E-mail automático sobre o seu pedido em duavesso.co. As respostas não são lidas.',
     simpleFooter: true,
@@ -156,7 +194,7 @@ export function shippedEmail({ name = '', code = '', tracking = '', service = ''
   const text = `${first ? `${first}, seu pedido` : 'Seu pedido'} está a caminho!
 
 O pedido ${code} foi embalado e despachado${service ? ` por ${service}` : ''}.
-${tracking ? `Código de rastreio: ${tracking}\nAcompanhe: ${link}` : 'O código de rastreio aparece em "Meus pedidos" no site assim que a transportadora liberar.'}
+${tracking ? `Código de rastreio: ${tracking}\nAcompanhe: ${link}` : 'O código de rastreio aparece na página do pedido assim que a transportadora liberar.'}${track_token ? `\nPágina do pedido: ${orderURL(track_token)}` : ''}
 
 Até já,
 Equipe Duavesso`;

@@ -6,12 +6,14 @@ let calls = [];
 let contact = null;
 let newsletterOk = true;
 let patchStatus = 200;
+let order = null;
 
 globalThis.fetch = async (url, options = {}) => {
   const body = options.body ? JSON.parse(options.body) : null;
   calls.push({ url, method: options.method, body });
   let json = {}, status = 200;
   if (url.endsWith('/rpc/email_contact')) json = contact;
+  else if (url.endsWith('/rpc/email_order')) json = order;
   else if (url.endsWith('/rpc/email_newsletter_check')) json = newsletterOk;
   else if (url.startsWith('https://api.resend.com/contacts/') && options.method === 'PATCH') status = patchStatus;
   else if (url === 'https://api.resend.com/emails') json = { id: 'em_1' };
@@ -89,4 +91,29 @@ test('entradas inválidas', async () => {
   assert.equal((await call(h, { tipo: 'rodape', email: 'nada' })).statusCode, 400);
   assert.equal((await call(h, { tipo: 'outro' })).statusCode, 400);
   assert.equal((await call(h, {}, 'GET')).statusCode, 405);
+});
+
+test('pedido pago: confere no banco com a senha e manda o obrigado com o link de acompanhamento', async () => {
+  const h = await load(); calls = [];
+  order = { code: 'AV-1A2B-XYZ', email: 'ana@x.com', name: 'Ana Souza', track_token: 'a'.repeat(32), payment: 'Cartão', installments: 3,
+    subtotal_cents: 28780, discount_cents: 0, delivery_cents: 0, total_cents: 28780, shipping: 'me:1', shipping_label: 'Correios PAC',
+    shipping_days: 7, city: 'Natal', uf: 'RN', items: [{ name: 'Carpa Japonesa', color: 'Off white', size: 'M', qty: 2, unit_price_cents: 14390 }] };
+  const res = await call(h, { tipo: 'pedido-pago', code: 'av-1a2b-xyz' });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(calls[0].body, { p_secret: 'seg', p_code: 'AV-1A2B-XYZ', p_claim: true });
+  const mail = calls.find(c => c.url === 'https://api.resend.com/emails').body;
+  assert.deepEqual(mail.to, ['ana@x.com']);
+  assert.equal(mail.subject, 'Pedido AV-1A2B-XYZ confirmado');
+  assert.match(mail.html, /Obrigado pela compra, Ana!/);
+  assert.match(mail.html, /https:\/\/duavesso\.co\/\?pedido=a{32}/);
+  assert.match(mail.html, /R\$ 287,80/);
+  assert.match(mail.html, /Correios PAC/);
+  assert.equal(mail.reply_to, undefined);
+});
+
+test('pedido pago: já enviado ou código inválido não manda nada', async () => {
+  const h = await load(); calls = []; order = null;
+  assert.deepEqual((await call(h, { tipo: 'pedido-pago', code: 'AV-1A2B-XYZ' })).body, { ok: true, ignorado: true });
+  assert.equal((await call(h, { tipo: 'pedido-pago', code: 'nada' })).statusCode, 400);
+  assert.ok(!calls.some(c => c.url === 'https://api.resend.com/emails'));
 });

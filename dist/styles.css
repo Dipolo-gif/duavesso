@@ -1269,3 +1269,22 @@ html.admin-area .me-gate{margin-top:18vh;padding:0 20px}
 .adm-sender-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
 .adm-sender-grid input{font:inherit;font-weight:400;padding:9px 10px;border:1px solid var(--line,#d8d8dc);border-radius:8px}
 @media (max-width:800px){.adm-sender-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Acompanhamento do pedido */
+.tk h3{margin:22px 0 6px}
+.tk-head{margin:0 0 16px;color:var(--muted,#6b6c72)}
+.tk-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;counter-reset:s}
+.tk-steps li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:12px;color:var(--muted,#6b6c72)}
+.tk-steps li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line,#d8d8dc);z-index:0}
+.tk-steps li:first-child::before{display:none}
+.tk-steps li.done::before,.tk-steps li.now::before{background:#1737bc}
+.tk-dot{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--line,#d8d8dc);font-size:13px;font-weight:800;color:#fff}
+.tk-steps li.done .tk-dot,.tk-steps li.now .tk-dot{background:#1737bc;border-color:#1737bc}
+.tk-steps li.now b{color:var(--ink,#161719)}
+.tk-steps b{font-size:12px}
+.tk-items{list-style:none;margin:0;padding:0}
+.tk-items li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line,#e6e6ea)}
+.tk-items small{display:block;color:var(--muted,#6b6c72);font-size:12px}
+.tk-total{margin:12px 0 0;text-align:right}
+.tk-code{margin:6px 0 10px}
+.tk-cancel{padding:12px 14px;border-radius:10px;background:#fdecec;color:#8a1c1c}
+@media (max-width:520px){.tk-steps b{font-size:10.5px}}
