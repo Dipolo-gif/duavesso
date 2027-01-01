@@ -183,6 +183,15 @@ input[type=range]:disabled{opacity:.4}
 [data-theme=pet] .brand-drop-art{font-weight:800;color:#f26a1b}
 [data-theme=pet] .brand-drop-soon,[data-theme=pet] .brand-soon,[data-theme=pet] .brand-site{color:#5f5650}
 .co-group[data-theme=pet]{--chip-bg:#ffe2c6;--chip-fg:#161412}
+/* tema nautico: azul-marinho e creme, serifa de letreiro (a costa store) */
+.brand-card[data-theme=nautico]{background:#14304f;color:#f5efe3;border-color:#0c1f35}
+.brand[data-theme=nautico] .brand-hero{background:#f5efe3;color:#121820}
+[data-theme=nautico] .brand-kicker,[data-theme=nautico] .brand-ver{letter-spacing:.2em;text-transform:uppercase;color:#14304f}
+[data-theme=nautico] .brand-logo-word{font-family:Georgia,'Times New Roman',serif;font-weight:800;color:#14304f}
+[data-theme=nautico] .brand-logo-word em{font-weight:400}
+.brand[data-theme=nautico] .brand-lead{color:#566170}
+[data-theme=nautico] .brand-drop-soon,[data-theme=nautico] .brand-soon,[data-theme=nautico] .brand-site{color:#566170}
+.co-group[data-theme=nautico]{--chip-bg:#dbe6ee;--chip-fg:#14304f}
 /* tema rugby: monocromático industrial (try84) */
 .brand-card[data-theme=rugby]{background:#1c1d1f;color:#ececec;border-color:#333}
 .brand[data-theme=rugby] .brand-hero{background:#1c1d1f;color:#ececec;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:14px 14px}

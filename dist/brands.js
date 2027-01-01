@@ -8,7 +8,8 @@ export const EDITIONS=[
  {slug:'geek',name:'Edição Geek',blurb:'Games, pixel, anime e sci-fi'},
  {slug:'arte',name:'Edição Arte',blurb:'Ilustração, música e traço autoral'},
  {slug:'esporte',name:'Edição Esporte',blurb:'Do treino ao terceiro tempo'},
- {slug:'pet',name:'Edição Pet',blurb:'Para quem ama bichos'}
+ {slug:'pet',name:'Edição Pet',blurb:'Para quem ama bichos'},
+ {slug:'lifestyle',name:'Edição Lifestyle',blurb:'Barbearia, rua e estilo de vida'}
 ];
 export const editionName=slug=>EDITIONS.find(e=>e.slug===slug)?.name||(slug?`Edição ${slug[0].toUpperCase()}${slug.slice(1).replace(/-/g,' ')}`:'');
 export const BRANDS=[
@@ -17,6 +18,7 @@ export const BRANDS=[
  {slug:'try84',edition:'esporte',exclusive:'try84',cardImage:'assets/try84-bola.jpg',name:'TRY84',theme:'rugby',kicker:'rugby lifestyle · forward together',logo:'<span class="brand-logo-word">TRY84</span>',lead:'Feita por jogadores. Rugby lifestyle em preto e branco, do treino ao terceiro tempo.',art:{src:'brand-try84.svg',w:280,h:180},site:null,hero:'try84-bola',collection:'Coleção 01',products:[{name:'TRYMAN',type:'Oversized Tee',price:'R$ 159,90',img:'try84-tryman',href:'try84#colecao'},{name:'STREET XV',type:'Oversized Tee',price:'R$ 159,90',img:'try84-street',href:'try84#colecao'},{name:'JONAH LOMU',type:'Oversized Tee',price:'R$ 160,00',img:'try84-jonah',href:'try84#colecao'},{name:'Oversized Tee · 001',type:'Preto',price:'R$ 137,94',img:'try84-t001',href:'try84#colecao'},{name:'Oversized Tee · 002',type:'Off-white',price:'R$ 137,94',img:'try84-t002',href:'try84#colecao'}]},
  {slug:'solfado',edition:'arte',exclusive:'https://solfado.com.br',cardImage:'assets/solfado-petalas.jpg',name:'SolFáDó',theme:'music',kicker:'camisetas inspiradas na música',logo:'<span class="brand-logo-word">SolFáDó</span>',lead:'Música é a arte do som. Estampas inspiradas em hinos, nascidas com o Encontro de Violeiros. Coleção Lagoa Grande à venda, com envio pra casa.',art:{src:'brand-solfado.svg',w:280,h:170},site:'https://solfado.com.br',collection:'Coleção Lagoa Grande',collectionNote:'6 estampas · 5 modelos · R$ 69,90 a R$ 109,90 · envio pra casa',products:[{name:'Hoje Eu Vim Te Perguntar',href:'https://solfado.com.br/estampas/hoje-eu-vim-te-perguntar'},{name:'A Carta',href:'https://solfado.com.br/estampas/a-carta'},{name:'Pétalas da Rosa',href:'https://solfado.com.br/estampas/petalas-da-rosa'},{name:'Pedrinhas',href:'https://solfado.com.br/estampas/pedrinhas'},{name:'Anjo Amigo',href:'https://solfado.com.br/estampas/anjo-amigo'},{name:'Não Deixe Eu Te Vender',href:'https://solfado.com.br/estampas/nao-deixe-eu-te-vender'}]},
  {slug:'estampet',edition:'pet',exclusive:'estampet',cardImage:'assets/estampet-card.jpg',name:'Estampet',theme:'pet',kicker:'seu pet · sua estampa',logo:'<span class="brand-logo-word">estampet</span>',lead:'Estampas exclusivas para quem ama pets: a gente desenha o seu bicho com traço fofo e estampa na camiseta, na hora, em feiras e festivais.',site:null},
+ {slug:'acosta',edition:'lifestyle',exclusive:'acosta',cardImage:'assets/acosta-card.jpg',name:'A Costa Store',theme:'nautico',kicker:'barbearia · farol · beira-mar',logo:'<span class="brand-logo-word">A Costa <em>Store</em></span>',lead:'A marca de camisetas que nasceu dentro da barbearia: o capricho da cadeira, com alma de porto, farol e beira-mar.',site:null},
 ];
 
 // Cores e capas das marcas quando o banco não responde (o banco é a fonte principal, migração 0009).
@@ -25,7 +27,8 @@ const FALLBACK={
  ess:{theme:{mode:'solid',c1:'#ffbf1f',c2:'#ffbf1f',angle:135,accent:'#e5231b'}},
  try84:{theme:{mode:'solid',c1:'#1c1d1f',c2:'#1c1d1f',angle:135,accent:'#ffffff'}},
  solfado:{theme:{mode:'solid',c1:'#f2efe7',c2:'#f2efe7',angle:135,accent:'#17324f'}},
- estampet:{theme:{mode:'solid',c1:'#f26a1b',c2:'#f26a1b',angle:135,accent:'#161412'}}
+ estampet:{theme:{mode:'solid',c1:'#f26a1b',c2:'#f26a1b',angle:135,accent:'#161412'}},
+ acosta:{theme:{mode:'solid',c1:'#14304f',c2:'#14304f',angle:135,accent:'#f5efe3'}}
 };
 // Formato único de marca usado pelo site (venha do banco ou desta lista de reserva)
 export function brandFromStatic(b){

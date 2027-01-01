@@ -90,5 +90,27 @@
   "featured_badge": "",
   "featured_until": null,
   "external_url": null
+ },
+ {
+  "slug": "acosta",
+  "name": "A Costa Store",
+  "tagline": "barbearia · farol · beira-mar",
+  "bio": "A marca de camisetas que nasceu dentro da barbearia: o capricho da cadeira, com alma de porto, farol e beira-mar.",
+  "status": "active",
+  "plan": "free",
+  "theme": {
+   "c1": "#14304f",
+   "c2": "#14304f",
+   "mode": "solid",
+   "angle": 135,
+   "accent": "#f5efe3"
+  },
+  "logo_path": null,
+  "cover_path": null,
+  "links": {},
+  "featured_product_id": null,
+  "featured_badge": "",
+  "featured_until": null,
+  "external_url": null
  }
 ]
