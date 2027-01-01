@@ -11,8 +11,7 @@ import { welcomeEmail } from './_emails.js';
 
 const RESEND_KEY = (process.env.RESEND_API_KEY || '').trim();
 const SECRET = (process.env.PAGAMENTO_SEGREDO || '').trim();
-const FROM = process.env.EMAIL_FROM || 'Duavesso <ola@duavesso.co>';
-const REPLY_TO = process.env.EMAIL_REPLY_TO || 'duavesso.co@gmail.com';
+const FROM = process.env.EMAIL_FROM || 'Duavesso <nao-responder@duavesso.co>';
 const SUPABASE_URL = 'https://bkyzkighkuswsssvicpy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9rzjsC4wmHSmBxlKZfIwJg_SlDprprm'; // chave pública
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,7 +61,7 @@ export default async function handler(req, res) {
       if (tipo === 'boas-vindas') {
         const mail = welcomeEmail({ name: contact.name, marketing: contact.marketing });
         const sent = await resend('/emails', {
-          from: FROM, to: [contact.email], reply_to: REPLY_TO,
+          from: FROM, to: [contact.email],
           subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: 'tipo', value: 'boas-vindas' }],
         });
         if (!sent.ok) console.error('resend boas-vindas', sent.status, JSON.stringify(sent.data)?.slice(0, 300));

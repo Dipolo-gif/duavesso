@@ -40,7 +40,7 @@ test('boas-vindas: confere no banco, envia e põe na lista quem aceitou promoç�
   assert.deepEqual(calls[0].body, { p_secret: 'seg', p_user: USER, p_claim_welcome: true });
   const mail = calls.find(c => c.url === 'https://api.resend.com/emails');
   assert.deepEqual(mail.body.to, ['elder@gmail.com']);
-  assert.equal(mail.body.from, 'Duavesso <ola@duavesso.co>');
+  assert.equal(mail.body.from, 'Duavesso <nao-responder@duavesso.co>');
   assert.match(mail.body.subject, /Elder/);
   assert.match(mail.body.html, /Boas-vindas, Elder!/);
   const sync = calls.find(c => c.url.startsWith('https://api.resend.com/contacts/'));

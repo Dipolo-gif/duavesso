@@ -67,7 +67,7 @@ export const supabaseTemplates = {
         + button('{{ .ConfirmationURL }}', 'Confirmar meu e-mail')
         + fallback('{{ .ConfirmationURL }}')
         + small('O link vale por 24 horas e só funciona uma vez. Não criou uma conta na Duavesso? Pode ignorar este e-mail: nada será ativado.'),
-      footerNote: 'Você recebeu este e-mail porque alguém criou uma conta com este endereço em duavesso.co.',
+      footerNote: 'Você recebeu este e-mail porque alguém criou uma conta com este endereço em duavesso.co. E-mail automático: as respostas não são lidas.',
     }),
   },
   'reset-password': {
@@ -131,7 +131,7 @@ ${card(`${SITE}/#novidades`, 'NOVIDADES', 'Lançamentos', 'As peças que acabara
       + small(marketing
         ? 'Você escolheu receber novidades e promoções por e-mail. Dá para sair da lista quando quiser, pelo link no fim de cada e-mail ou em Minha conta.'
         : 'Quer saber primeiro das promoções e lançamentos? Ative os e-mails de novidades em <a href="' + SITE + '" style="color:' + BLUE + ';">Minha conta</a>.'),
-    footerNote: 'Este é um e-mail automático sobre a sua conta. Dúvidas? Fale com a gente: <a href="mailto:duavesso.co@gmail.com" style="color:' + MUTED + ';">duavesso.co@gmail.com</a>',
+    footerNote: 'E-mail automático: as respostas a este endereço não são lidas.',
   });
   const text = `${first ? `Boas-vindas, ${first}!` : 'Boas-vindas à Duavesso!'}
 
