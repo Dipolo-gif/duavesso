@@ -3,7 +3,7 @@
 // Usa o mesmo catálogo (commerce.js) e o mesmo banco (place_order, cupons, newsletter) da duavesso,
 // com carrinho e checkout próprios. As peças são as da marca ess no catálogo.
 import {PRODUCTS,sizesOf,money,installment,INSTALLMENTS,discountOf,totals,normalizeCart,setPromos,freeShippingMin,escapeHTML as esc} from './commerce.js';
-import {online,rpc,checkCoupon,fetchPromos,fetchBrand,getUser} from './api.js';
+import {PAGAMENTO_ONLINE,payOrder,online,rpc,checkCoupon,fetchPromos,fetchBrand,getUser} from './api.js';
 
 const BRAND='ess';
 // Filtros da vitrine: cada estampa numa categoria (troque aqui quando entrarem estampas novas)
@@ -243,7 +243,7 @@ function renderCheckout(result){
  const head=`<div class="es-co-head"><img src="assets/ess-logo.png" alt="ESS" width="900" height="308"><h2 id="es-co-title" class="es-sr">Finalizar pedido</h2><button type="button" class="es-icon" data-close aria-label="Fechar">×</button></div>${stepsHTML()}`;
  if(step===1){
   box.innerHTML=`${head}<div class="es-co-grid"><form class="es-co-form" id="es-co-ship" novalidate>
-<p class="es-co-pre">${user?`Comprando com a sua conta duavesso (${esc(user.email)}): o pedido aparece em Minha conta.`:'O pedido fica registrado na duavesso. Entrando na sua conta, ele aparece em Minha conta.'} Pré-lançamento: nenhum valor é cobrado por enquanto.</p>
+<p class="es-co-pre">${user?`Comprando com a sua conta duavesso (${esc(user.email)}): o pedido aparece em Minha conta.`:'O pedido fica registrado na duavesso. Entrando na sua conta, ele aparece em Minha conta.'} ${PAGAMENTO_ONLINE?'Você paga na etapa seguinte, na página segura da InfinitePay: Pix ou cartão em até 12x.':'Pré-lançamento: nenhum valor é cobrado por enquanto.'}</p>
 <div class="es-row2"><label>Nome completo<input name="name" required maxlength="100" autocomplete="name" value="${esc(ship.name||'')}"></label><label>E-mail<input name="email" type="email" required maxlength="120" autocomplete="email" value="${esc(ship.email||'')}"></label></div>
 <div class="es-row3"><label>CEP<input name="cep" required inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" value="${esc(ship.cep||'')}"></label><label>Estado<select name="uf" required><option value="">UF</option>${UFS.map(u=>`<option${u===ship.uf?' selected':''}>${u}</option>`).join('')}</select></label><label>Cidade<input name="city" required maxlength="80" autocomplete="address-level2" value="${esc(ship.city||'')}"></label></div>
 <div class="es-row2 wide"><label>Rua<input name="street" required maxlength="120" autocomplete="address-line1" value="${esc(ship.street||'')}"></label><label>Número<input name="number" required maxlength="10" value="${esc(ship.number||'')}"></label></div>
@@ -280,7 +280,11 @@ function renderCheckout(result){
    btn.disabled=true;btn.textContent='Registrando o pedido…';
    try{
     const res=await rpc('place_order',{p_customer:{name:ship.name,email:ship.email,cep:ship.cep,uf:ship.uf,city:ship.city,address:`${ship.street}, ${ship.number}${ship.extra?` - ${ship.extra}`:''}`,...(state.coupon?{coupon:state.coupon.code}:{}),...(pay==='Cartão'?{installments:inst}:{})},p_shipping:state.shipping,p_payment:pay,p_items:cart.map(i=>({kind:'catalog',product_id:i.id,base:i.base,size:i.size,qty:i.qty}))});
-    cart=[];state.coupon=null;save();step=3;renderCheckout({...res,pay,inst});
+    cart=[];state.coupon=null;save();
+    // Pagamento online: vai direto para a InfinitePay; se não abrir, mostra o pedido e como pagar depois.
+    let payError='';
+    if(PAGAMENTO_ONLINE){btn.textContent='Abrindo o pagamento…';try{location.assign(await payOrder(res.code,ship.email));return;}catch(err){payError=err.message||'erro';}}
+    step=3;renderCheckout({...res,pay,inst,payError});
    }catch(err){$('#es-co-msg').textContent=err.message||'Não foi possível registrar o pedido. Tente de novo.';btn.disabled=false;btn.textContent=`Confirmar pedido · ${money(sums().total)}`;}
   });
   return;
@@ -289,7 +293,7 @@ function renderCheckout(result){
  box.innerHTML=`${head}<div class="es-done"><div class="es-done-mark" aria-hidden="true"><img src="assets/ess-mark.png" alt="" width="120" height="120"><span class="es-flag"></span></div>
 <p class="es-done-code">Bandeirada! Pedido #${esc(r.code||'')} confirmado</p>
 <p>${money(r.total_cents??0)} · ${esc(r.pay==='Cartão'?`Cartão em ${r.inst}x de ${money(Math.ceil((r.total_cents||0)/(r.inst||1)))}`:r.pay||'')}</p>
-<p class="es-small">${user?'O pedido já está em Minha conta, na duavesso.':`Guarde o código: você acompanha o pedido na duavesso, em Consultar status, com o código e o e-mail ${esc(ship.email||'')}.`} Pré-lançamento: nenhum valor é cobrado por enquanto.</p>
+<p class="es-small">${user?'O pedido já está em Minha conta, na duavesso.':`Guarde o código: você acompanha o pedido na duavesso, em Consultar status, com o código e o e-mail ${esc(ship.email||'')}.`} ${PAGAMENTO_ONLINE?(r.payError?' O pagamento não abriu agora: para pagar, abra a duavesso, em Meus pedidos › Consultar status › Pagar agora.':''):'Pré-lançamento: nenhum valor é cobrado por enquanto.'}</p>
 <div class="es-ctas"><button type="button" class="es-btn es-btn-primary" data-close>Voltar às estampas</button><a class="es-btn es-btn-ghost" href="/">Acompanhar na duavesso</a></div></div>`;
  decode($('.es-done-code',box));
  setTimeout(()=>confetti($('.es-done-mark',box),60),still()?0:350);

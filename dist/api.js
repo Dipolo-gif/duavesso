@@ -308,3 +308,23 @@ export function dataURLToBlob(dataURL){
  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
  return new Blob([bytes],{type});
 }
+
+// Pagamento online (InfinitePay · Checkout Integrado) -----------------------------------------
+// Desligado até a InfiniteTag estar configurada na Vercel (INFINITEPAY_HANDLE, lida por api/pagamento.js).
+// Ligado: depois do place_order o cliente vai para a página de pagamento da InfinitePay (Pix ou cartão
+// em até 12x) e volta para a loja em /?pagamento=retorno.
+export const PAGAMENTO_ONLINE=false;
+async function pagamentoAPI(body){
+ const r=await net('/api/pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const out=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(out.error||'Não foi possível falar com o pagamento agora. Tente de novo em instantes.');
+ return out;
+}
+// Devolve o endereço da página de pagamento do pedido (o valor vem do banco, não do navegador).
+export async function payOrder(code,email){
+ const out=await pagamentoAPI({code,email});
+ if(typeof out.url!=='string'||!/^https:\/\/[^/]*infinitepay\.io\//.test(out.url))throw new Error('Não foi possível abrir o pagamento agora.');
+ return out.url;
+}
+// Confere na InfinitePay o pagamento de quem acabou de voltar para a loja.
+export const checkPayment=({order_nsu,transaction_nsu,slug})=>pagamentoAPI({check:{order_nsu,transaction_nsu,slug}});
