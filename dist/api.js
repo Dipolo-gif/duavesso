@@ -301,7 +301,7 @@ export async function updateProfile(profile,previousCPF=null){
  if(result?.ok===false)throw new Error(result.message);
 }
 export async function fetchMyOrders(){
- return handle(await net(`${SUPABASE_URL}/rest/v1/orders?select=code,status,created_at,total_cents,payment,shipping,order_items(name,base,size,qty,unit_price_cents)&order=created_at.desc&limit=20`,{headers:await authHeaders()}));
+ return handle(await net(`${SUPABASE_URL}/rest/v1/orders?select=code,status,created_at,total_cents,payment,shipping,shipping_label,tracking_code,order_items(name,base,size,qty,unit_price_cents)&order=created_at.desc&limit=20`,{headers:await authHeaders()}));
 }
 export function dataURLToBlob(dataURL){
  const [meta,base64]=dataURL.split(','),type=meta.slice(5,meta.indexOf(';')),binary=atob(base64),bytes=new Uint8Array(binary.length);
@@ -332,3 +332,15 @@ export const checkPayment=({order_nsu,transaction_nsu,slug,receipt_url=''})=>pag
 // Preferência de e-mails de promoção (Minha conta)
 export const myEmailPreferences=()=>rpc('my_email_preferences',{});
 export const setMyMarketing=on=>rpc('set_my_marketing',{p_on:!!on});
+
+// Frete pelo Melhor Envio (api/frete.js): cotação no checkout e etiqueta no painel.
+async function freteAPI(body,headers={}){
+ const r=await net('/api/frete',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+ const out=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(out.error||'Não foi possível calcular o frete agora.');e.status=r.status;throw e;}
+ return out;
+}
+export const quoteShipping=(cep,pieces,goods_cents)=>freteAPI({cep,pieces,goods_cents});
+export async function adminMakeLabel(code){const h=await authHeaders();return freteAPI({acao:'etiqueta',code},{Authorization:h.Authorization});}
+export const adminShippingSender=()=>rpc('admin_shipping_sender',{});
+export const adminSetShippingSender=data=>rpc('admin_set_shipping_sender',{p_data:data});

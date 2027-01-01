@@ -57,12 +57,20 @@ let PROMOS=DEFAULT_PROMOS;
 export function setPromos(list){PROMOS=Array.isArray(list)?list.filter(p=>['free_shipping','cheapest_free'].includes(p?.kind)&&Number.isInteger(p.min)&&p.min>=0):DEFAULT_PROMOS;}
 const promoMin=kind=>{const v=PROMOS.filter(p=>p.kind===kind).map(p=>p.min);return v.length?Math.min(...v):null;};
 export const freeShippingMin=()=>promoMin('free_shipping');
+// Frete do Melhor Envio (shipping 'me:<id>' + quote = cotação do /api/frete): a promoção de frete grátis
+// vale para a opção mais barata da cotação. O place_order refaz essa conta com a cotação guardada no banco.
+export function quotedDelivery(quote,id,goods){
+ const opt=quote?.options?.find(o=>String(o.id)===String(id));if(!opt)return null;
+ const cheapest=Math.min(...quote.options.map(o=>o.price_cents)),ship=freeShippingMin();
+ return opt.price_cents===cheapest&&ship!==null&&goods>=ship?0:opt.price_cents;
+}
 // coupon: desconto do cupom já calculado pelo banco (check_coupon) sobre o valor depois da promoção.
-export function totals(items,shipping='standard',{coupon=0}={}){
+export function totals(items,shipping='standard',{coupon=0,quote=null}={}){
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.qty,0),count=items.reduce((sum,item)=>sum+item.qty,0);
  const gift=promoMin('cheapest_free'),promo=items.length&&gift!==null&&subtotal>=gift?Math.min(...items.map(i=>i.price)):0;
  const couponOff=Math.min(Math.max(0,coupon|0),subtotal-promo),goods=subtotal-promo-couponOff,ship=freeShippingMin();
- const delivery=items.length?(shipping==='express'?2490:ship!==null&&goods>=ship?0:1490):0;
+ const me=/^me:[0-9]+$/.test(shipping||'')?quotedDelivery(quote,shipping.slice(3),goods):null;
+ const delivery=!items.length?0:me!==null?me:/^me:/.test(shipping||'')?0:(shipping==='express'?2490:ship!==null&&goods>=ship?0:1490);
  return {subtotal,promo,coupon:couponOff,discount:promo+couponOff,delivery,total:goods+delivery,count};
 }
 // Quanto falta para cada promoção (para os avisos "faltam R$ X para...").

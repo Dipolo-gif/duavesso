@@ -1,6 +1,6 @@
-import {PRODUCTS,discountOf,SIZES,ALL_SIZES,sizesOf,MARILEUS_MEASURES,CUSTOM,freeShippingMin,setPromos,promoGoals,INSTALLMENTS,installment,customMode,shippingSuggestion,money,escapeHTML as esc,totals,addItem,changeQuantity,normalizeCart,validImageURL,garmentLabel,PRINT_ZONES,PRINT_ZONE_AT,isZone,MAX_PRINTS,printsSummary} from './commerce.js';
+import {PRODUCTS,discountOf,SIZES,ALL_SIZES,sizesOf,MARILEUS_MEASURES,CUSTOM,freeShippingMin,setPromos,promoGoals,INSTALLMENTS,installment,customMode,shippingSuggestion,money,escapeHTML as esc,totals,quotedDelivery,addItem,changeQuantity,normalizeCart,validImageURL,garmentLabel,PRINT_ZONES,PRINT_ZONE_AT,isZone,MAX_PRINTS,printsSummary} from './commerce.js';
 import {CHEST_Y,UNIT} from './studio-placement.js';
-import {PAGAMENTO_ONLINE,payOrder,checkPayment,online,rpc,uploadDesign,dataURLToBlob,getUser,signIn,signUp,signOut,resetPassword,updatePassword,signInWithGoogle,handleAuthRedirect,fetchProfile,updateProfile,fetchMyOrders,fetchPromos,checkCoupon,fetchBrands,fetchBrand,myBrands,updateBrand,uploadBrandAsset,brandAssetURL,isAdmin,adminListBrands,adminCreateBrand,adminSetBrandStatus,adminSetBrandPlan,adminSetBrandEdition,adminRemoveOwner,adminDeleteBrand,adminDeleteBrandAssets,deleteMyBrand,deleteBrandAssets,applyBrand,adminListApplications,adminSetApplicationStatus,adminListOrders,adminSetOrderStatus,adminListProductFinance,adminSetProductFinance,adminSetCustomCost,adminAddEntry,adminDeleteEntry,adminFinanceReport,brandSalesReport,ADMIN_AREA,signInAdmin,adminUsername,adminAccessList,adminAccessAdd,adminAccessRemove,adminListCoupons,adminSaveCoupon,adminSetCouponActive,adminDeleteCoupon,adminSalesReport,adminBalance,myEmailPreferences,setMyMarketing} from './api.js';
+import {PAGAMENTO_ONLINE,payOrder,checkPayment,online,rpc,uploadDesign,dataURLToBlob,getUser,signIn,signUp,signOut,resetPassword,updatePassword,signInWithGoogle,handleAuthRedirect,fetchProfile,updateProfile,fetchMyOrders,fetchPromos,checkCoupon,fetchBrands,fetchBrand,myBrands,updateBrand,uploadBrandAsset,brandAssetURL,isAdmin,adminListBrands,adminCreateBrand,adminSetBrandStatus,adminSetBrandPlan,adminSetBrandEdition,adminRemoveOwner,adminDeleteBrand,adminDeleteBrandAssets,deleteMyBrand,deleteBrandAssets,applyBrand,adminListApplications,adminSetApplicationStatus,adminListOrders,adminSetOrderStatus,adminListProductFinance,adminSetProductFinance,adminSetCustomCost,adminAddEntry,adminDeleteEntry,adminFinanceReport,brandSalesReport,ADMIN_AREA,signInAdmin,adminUsername,adminAccessList,adminAccessAdd,adminAccessRemove,adminListCoupons,adminSaveCoupon,adminSetCouponActive,adminDeleteCoupon,adminSalesReport,adminBalance,myEmailPreferences,setMyMarketing,quoteShipping,adminMakeLabel,adminShippingSender,adminSetShippingSender} from './api.js';
 import {VIZ,columnsChart,lineChart,hbars,wireCharts} from './charts.js';
 import {BRANDS,brandFromRow,EDITIONS,editionName} from './brands.js';
 import {SITE,parseRoute,isAppPath,pageMeta,productPath,brandList,findBrand,setBrandList,upsertBrandRow} from './pages.js';
@@ -219,7 +219,7 @@ function showSizeGuide(p){
 $('#design-form .size-guide-button').addEventListener('click',showSizeGuide);
 $('#footer-size-guide').addEventListener('click',()=>showSizeGuide('all'));
 $('#open-returns').addEventListener('click',()=>showInfo('Trocas e devoluções','<p>Política demonstrativa. Os termos reais devem ser definidos antes de iniciar vendas.</p><h3>30 dias para decidir</h3><p>Peças do catálogo podem ser trocadas ou devolvidas em até 30 dias após o recebimento, sem uso, com etiqueta e na embalagem original.</p><h3>Primeira troca por nossa conta</h3><p>Errou o tamanho? A primeira troca de tamanho tem envio de ida e volta gratuito.</p><h3>Camisetas personalizadas</h3><p>Peças criadas no estúdio são produzidas sob demanda e só entram em troca por defeito de fabricação ou erro de produção. Por isso a prévia é aprovada antes de produzir.</p>'));
-$('#open-shipping').addEventListener('click',()=>showInfo('Entregas e prazos',`<p>Valores e prazos demonstrativos.</p><h3>Padrão</h3><p>R$ 14,90 · 5 a 8 dias úteis.${freeShippingMin()===null?'':` Grátis em pedidos a partir de ${money(freeShippingMin())} em produtos.`}</p><h3>Expressa</h3><p>R$ 24,90 · 2 a 3 dias úteis.</p><h3>Personalizadas</h3><p>Peças do estúdio somam 3 dias úteis de produção ao prazo de entrega. Estampas sob medida entram em produção após a aprovação da prévia.</p><h3>Acompanhamento</h3><p>Em uma loja real, o código de rastreio seria enviado por e-mail assim que a peça saísse para entrega.</p>`));
+$('#open-shipping').addEventListener('click',()=>showInfo('Entregas e prazos',`<p>Enviamos para todo o Brasil pelos Correios (PAC e SEDEX), com o frete calculado pelo Melhor Envio.</p><h3>Quanto custa</h3><p>O valor e o prazo aparecem no checkout assim que você digita o CEP. Você escolhe a opção que preferir.${freeShippingMin()===null?'':` Em pedidos a partir de ${money(freeShippingMin())} em produtos, a opção mais barata sai de graça.`}</p><h3>Prazo</h3><p>O prazo da transportadora começa a contar quando a peça sai daqui. Peças do estúdio somam 3 dias úteis de produção. Estampas sob medida entram em produção após a aprovação da prévia.</p><h3>Acompanhamento</h3><p>Quando o pedido é despachado, o código de rastreio chega por e-mail e fica em “Meus pedidos”.</p>`));
 $('#open-contact').addEventListener('click',()=>showInfo('Fale com a gente','<p>Canal de atendimento demonstrativo.</p><h3>Como funcionaria</h3><p>Atendimento por WhatsApp e e-mail, de segunda a sexta, das 9h às 18h. Dúvidas sobre tamanho, prazo ou estampa respondidas em até um dia útil.</p><h3>Por enquanto</h3><p>Esta versão não envia nem recebe mensagens. Consulte as dúvidas frequentes para as respostas mais comuns.</p>'));
 async function submitSubscribe(form,demo,ok){if(!form.reportValidity())return;if(form.elements.namedItem('website')?.value){form.reset();return;}if(!online()){form.reset();toast(demo);return;}const button=$('button[type=submit]',form);button.disabled=true;try{await rpc('subscribe_newsletter',{p_email:form.elements.namedItem('email').value});form.reset();toast(ok);}catch(error){toast(error.message);}finally{button.disabled=false;}}
 subscribeForm('#soon-form','Anotado! Te avisamos quando a nova coleção chegar (demonstração).','Pronto! Você vai saber primeiro quando a nova coleção chegar.');
@@ -230,7 +230,7 @@ $('#marcas-view').addEventListener('click',e=>{const b=e.target.closest('button[
 $('#marcas-view').addEventListener('click',e=>{if(e.target.closest('[data-join]'))openJoinForm();});
 function showInfo(title,html){$('#info-title').textContent=title;$('#info-content').innerHTML=html;openDialog('#info-dialog');}
 /* Politica de Privacidade e Cookies (LGPD) */
-const PRIVACY_HTML=`<p><strong>Última atualização:</strong> 22 de setembro de 2026.</p><p>A sua privacidade importa para a duavesso. Esta política explica quais dados a gente coleta, por que coleta, com quem compartilha e quais são os seus direitos, segundo a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD).</p>${PAGAMENTO_ONLINE?'':'<p class="privacy-note"><strong>Pré-lançamento:</strong> a loja está em demonstração e ainda não cobra nem processa pagamentos. Alguns canais (atendimento, e-mail e rastreio) são ilustrativos e os termos finais serão revisados antes do início das vendas.</p>'}<h3>Quais dados a gente coleta</h3><ul><li><strong>Conta:</strong> nome, e-mail e senha quando você cria uma conta. A senha fica guardada de forma criptografada pelo provedor de autenticação, então a gente nunca vê a sua senha.</li><li><strong>Login com Google:</strong> se você entrar com o Google, recebemos o nome e o e-mail dessa conta para criar ou acessar o seu perfil.</li><li><strong>Novidades:</strong> o seu e-mail, quando você pede para receber os lançamentos.</li><li><strong>Pedidos:</strong> nome, endereço de entrega e itens do pedido.</li><li><strong>Estúdio de estampas:</strong> os textos, as descrições e as imagens que você envia para criar a sua estampa.</li><li><strong>Dados técnicos:</strong> informações básicas de acesso (navegador, dispositivo e registros de segurança) geradas pela hospedagem para manter o site no ar e protegido.</li></ul><h3>Para que a gente usa</h3><ul><li>Criar e manter a sua conta e o seu login.</li><li>Processar, produzir e entregar os seus pedidos.</li><li>Desenhar a arte que você pede no estúdio e enviar a prévia para aprovação.</li><li>Enviar novidades e lançamentos, quando você autoriza.</li><li>Responder ao seu contato e dar suporte.</li><li>Manter a loja segura e melhorar a experiência.</li></ul><h3>Bases legais</h3><p>Tratamos os seus dados com base na execução de contrato e nos procedimentos ligados ao pedido, no seu consentimento (novidades e dados opcionais de navegação), no legítimo interesse (segurança e melhoria da loja) e no cumprimento de obrigações legais, quando for o caso.</p><h3>Cookies e armazenamento no navegador</h3><p>A duavesso <strong>não usa cookies de publicidade nem rastreadores de terceiros</strong>. Para a loja funcionar, guardamos algumas informações no armazenamento local do seu próprio navegador (localStorage), e não em cookies de rastreio:</p><ul><li><strong>Essenciais (sempre ativos):</strong> a sua sacola, a sua sessão de login, a verificação de segurança do login social e a sua preferência de privacidade. Sem eles a loja não funciona.</li><li><strong>Opcionais (só com a sua permissão):</strong> dados de navegação para entender o uso e melhorar a loja. Hoje não há nenhuma ferramenta de análise ativa. Se um dia passarmos a usar, ela só carrega depois do seu aceite.</li></ul><p>Você decide no aviso que aparece na primeira visita e pode limpar esses dados quando quiser, nas configurações do navegador.</p><h3>Com quem a gente compartilha</h3><p>A gente <strong>não vende os seus dados</strong>. Compartilhamos apenas com prestadores que ajudam a loja a funcionar:</p><ul><li><strong>Supabase:</strong> login e banco de dados.</li><li><strong>Google:</strong> só quando você escolhe entrar com a conta Google.</li><li><strong>ViaCEP e IBGE:</strong> consulta pública de endereço a partir do CEP no checkout. Enviamos só o CEP, nunca os seus dados pessoais.</li><li><strong>Vercel:</strong> hospedagem do site.</li>${PAGAMENTO_ONLINE?'<li><strong>InfinitePay:</strong> pagamento dos pedidos (Pix e cartão). Enviamos o código do pedido, o valor e o seu e-mail. Os dados do cartão são digitados direto na página da InfinitePay: a duavesso não vê nem guarda esses dados.</li>':''}</ul><p>Também podemos compartilhar dados quando a lei ou uma autoridade competente exigir.</p><h3>Transferência internacional</h3><p>Alguns desses prestadores podem processar dados em servidores fora do Brasil. Nesses casos, escolhemos fornecedores reconhecidos, com salvaguardas de proteção compatíveis com a LGPD.</p><h3>Por quanto tempo a gente guarda</h3><p>Guardamos os seus dados enquanto a sua conta existir ou pelo tempo necessário para as finalidades acima e para cumprir a lei. Você pode pedir a exclusão a qualquer momento. Os dados que ficam só no navegador somem quando você limpa o navegador.</p><h3>Segurança</h3><p>Usamos conexão criptografada (HTTPS), senhas guardadas de forma criptografada e regras de acesso no banco de dados. Nenhum sistema é infalível, mas a gente trabalha para proteger as suas informações.</p><h3>Os seus direitos</h3><p>Pela LGPD, você pode a qualquer momento confirmar se tratamos os seus dados, acessar esses dados, corrigir informações incompletas ou desatualizadas, pedir a anonimização ou a exclusão, pedir a portabilidade, saber com quem compartilhamos e revogar o consentimento. Para exercer qualquer um desses direitos, fale com a gente pelo canal abaixo.</p><h3>Crianças e adolescentes</h3><p>A loja é destinada a maiores de 18 anos e a gente não coleta dados de crianças de forma intencional. Se isso acontecer, entre em contato para removermos.</p><h3>Mudanças nesta política</h3><p>Esta política pode mudar. Quando houver alteração relevante, a data no topo muda e, se necessário, avisamos na loja.</p><h3>Fale sobre privacidade</h3><p>Dúvidas e pedidos sobre os seus dados podem ir para <strong>duavesso.co@gmail.com</strong>. A versão completa desta política fica em <a href="/privacidade">duavesso.co/privacidade</a>.</p>`;
+const PRIVACY_HTML=`<p><strong>Última atualização:</strong> 22 de setembro de 2026.</p><p>A sua privacidade importa para a duavesso. Esta política explica quais dados a gente coleta, por que coleta, com quem compartilha e quais são os seus direitos, segundo a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD).</p>${PAGAMENTO_ONLINE?'':'<p class="privacy-note"><strong>Pré-lançamento:</strong> a loja está em demonstração e ainda não cobra nem processa pagamentos. Alguns canais (atendimento, e-mail e rastreio) são ilustrativos e os termos finais serão revisados antes do início das vendas.</p>'}<h3>Quais dados a gente coleta</h3><ul><li><strong>Conta:</strong> nome, e-mail e senha quando você cria uma conta. A senha fica guardada de forma criptografada pelo provedor de autenticação, então a gente nunca vê a sua senha.</li><li><strong>Login com Google:</strong> se você entrar com o Google, recebemos o nome e o e-mail dessa conta para criar ou acessar o seu perfil.</li><li><strong>Novidades:</strong> o seu e-mail, quando você pede para receber os lançamentos.</li><li><strong>Pedidos:</strong> nome, endereço de entrega, CPF, celular (opcional) e itens do pedido. O CPF e o celular são usados só na etiqueta de envio, como as transportadoras exigem.</li><li><strong>Estúdio de estampas:</strong> os textos, as descrições e as imagens que você envia para criar a sua estampa.</li><li><strong>Dados técnicos:</strong> informações básicas de acesso (navegador, dispositivo e registros de segurança) geradas pela hospedagem para manter o site no ar e protegido.</li></ul><h3>Para que a gente usa</h3><ul><li>Criar e manter a sua conta e o seu login.</li><li>Processar, produzir e entregar os seus pedidos.</li><li>Desenhar a arte que você pede no estúdio e enviar a prévia para aprovação.</li><li>Enviar novidades e lançamentos, quando você autoriza.</li><li>Responder ao seu contato e dar suporte.</li><li>Manter a loja segura e melhorar a experiência.</li></ul><h3>Bases legais</h3><p>Tratamos os seus dados com base na execução de contrato e nos procedimentos ligados ao pedido, no seu consentimento (novidades e dados opcionais de navegação), no legítimo interesse (segurança e melhoria da loja) e no cumprimento de obrigações legais, quando for o caso.</p><h3>Cookies e armazenamento no navegador</h3><p>A duavesso <strong>não usa cookies de publicidade nem rastreadores de terceiros</strong>. Para a loja funcionar, guardamos algumas informações no armazenamento local do seu próprio navegador (localStorage), e não em cookies de rastreio:</p><ul><li><strong>Essenciais (sempre ativos):</strong> a sua sacola, a sua sessão de login, a verificação de segurança do login social e a sua preferência de privacidade. Sem eles a loja não funciona.</li><li><strong>Opcionais (só com a sua permissão):</strong> dados de navegação para entender o uso e melhorar a loja. Hoje não há nenhuma ferramenta de análise ativa. Se um dia passarmos a usar, ela só carrega depois do seu aceite.</li></ul><p>Você decide no aviso que aparece na primeira visita e pode limpar esses dados quando quiser, nas configurações do navegador.</p><h3>Com quem a gente compartilha</h3><p>A gente <strong>não vende os seus dados</strong>. Compartilhamos apenas com prestadores que ajudam a loja a funcionar:</p><ul><li><strong>Supabase:</strong> login e banco de dados.</li><li><strong>Google:</strong> só quando você escolhe entrar com a conta Google.</li><li><strong>ViaCEP e IBGE:</strong> consulta pública de endereço a partir do CEP no checkout. Enviamos só o CEP, nunca os seus dados pessoais.</li><li><strong>Vercel:</strong> hospedagem do site.</li><li><strong>Melhor Envio e transportadoras (Correios e outras):</strong> cálculo do frete (só o CEP e o tamanho do pacote) e etiqueta de envio (nome, endereço, CPF, celular e e-mail de quem recebe).</li>${PAGAMENTO_ONLINE?'<li><strong>InfinitePay:</strong> pagamento dos pedidos (Pix e cartão). Enviamos o código do pedido, o valor e o seu e-mail. Os dados do cartão são digitados direto na página da InfinitePay: a duavesso não vê nem guarda esses dados.</li>':''}</ul><p>Também podemos compartilhar dados quando a lei ou uma autoridade competente exigir.</p><h3>Transferência internacional</h3><p>Alguns desses prestadores podem processar dados em servidores fora do Brasil. Nesses casos, escolhemos fornecedores reconhecidos, com salvaguardas de proteção compatíveis com a LGPD.</p><h3>Por quanto tempo a gente guarda</h3><p>Guardamos os seus dados enquanto a sua conta existir ou pelo tempo necessário para as finalidades acima e para cumprir a lei. Você pode pedir a exclusão a qualquer momento. Os dados que ficam só no navegador somem quando você limpa o navegador.</p><h3>Segurança</h3><p>Usamos conexão criptografada (HTTPS), senhas guardadas de forma criptografada e regras de acesso no banco de dados. Nenhum sistema é infalível, mas a gente trabalha para proteger as suas informações.</p><h3>Os seus direitos</h3><p>Pela LGPD, você pode a qualquer momento confirmar se tratamos os seus dados, acessar esses dados, corrigir informações incompletas ou desatualizadas, pedir a anonimização ou a exclusão, pedir a portabilidade, saber com quem compartilhamos e revogar o consentimento. Para exercer qualquer um desses direitos, fale com a gente pelo canal abaixo.</p><h3>Crianças e adolescentes</h3><p>A loja é destinada a maiores de 18 anos e a gente não coleta dados de crianças de forma intencional. Se isso acontecer, entre em contato para removermos.</p><h3>Mudanças nesta política</h3><p>Esta política pode mudar. Quando houver alteração relevante, a data no topo muda e, se necessário, avisamos na loja.</p><h3>Fale sobre privacidade</h3><p>Dúvidas e pedidos sobre os seus dados podem ir para <strong>duavesso.co@gmail.com</strong>. A versão completa desta política fica em <a href="/privacidade">duavesso.co/privacidade</a>.</p>`;
 function showPrivacy(){showInfo('Política de Privacidade e Cookies',PRIVACY_HTML);}
 $('#open-privacy')?.addEventListener('click',showPrivacy);
 /* Consentimento de armazenamento/cookies (LGPD) */
@@ -317,10 +317,9 @@ function renderCheckout(){
    <div class="co-row3"><label>CEP<input name="cep" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}-?[0-9]{3}" maxlength="9" placeholder="00000-000" title="Informe 8 dígitos, com ou sem hífen"></label><label>Estado<select name="uf" autocomplete="address-level1" required><option value="">Selecione…</option>${UF_LIST.map(([s,n])=>`<option value="${s}">${esc(n)}</option>`).join('')}</select></label><label>Cidade<input name="city" autocomplete="address-level2" required minlength="2" maxlength="80" placeholder="Sua cidade"></label></div>
    <p class="helper" id="checkout-cep-status" aria-live="polite"></p>
    <div class="co-addr"><label>Endereço<input name="address" autocomplete="address-line1" required minlength="3" maxlength="110" placeholder="Rua, avenida…"></label><label>Número<input name="number" required maxlength="10" placeholder="123" title="Número do endereço (ou s/n)"></label><label>Complemento<input name="complement" autocomplete="address-line2" maxlength="40" placeholder="Apto, bloco (opcional)"></label></div>
-   <fieldset class="co-ship"><legend class="sr-only">Tipo de entrega</legend>
-    <label class="co-opt"><input type="radio" name="shipping" value="standard" checked><span class="co-dot" aria-hidden="true"></span><span class="co-opt-text"><b>Padrão</b><small>5 a 8 dias úteis</small></span><span class="co-opt-price" id="co-price-standard"></span></label>
-    <label class="co-opt"><input type="radio" name="shipping" value="express"><span class="co-dot" aria-hidden="true"></span><span class="co-opt-text"><b>Expressa</b><small>2 a 3 dias úteis</small></span><span class="co-opt-price">${money(2490)}</span></label>
-   </fieldset>
+   <div class="co-row3"><label>Bairro<input name="district" autocomplete="address-level3" required minlength="2" maxlength="60" placeholder="Seu bairro"></label><label>CPF<input name="cpf" inputmode="numeric" autocomplete="off" required maxlength="14" placeholder="000.000.000-00"></label><label>Celular <small>(opcional)</small><input name="phone" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(00) 00000-0000"></label></div>
+   <p class="helper">O CPF vai só na etiqueta da transportadora, como os Correios pedem.</p>
+   <fieldset class="co-ship" id="co-ship" aria-live="polite"><legend class="sr-only">Tipo de entrega</legend></fieldset>
   </section>
   <section class="co-sec" aria-labelledby="co-h3"><h3 id="co-h3"><em>3</em>Pagamento</h3>
    <fieldset class="co-pay"><legend class="sr-only">Forma de pagamento</legend>
@@ -344,6 +343,34 @@ function renderCheckout(){
  </aside>
 </form>`;
  const form=$('#checkout-form'),el=k=>form.elements.namedItem(k),user=getUser();
+ // Frete: cotação real do Melhor Envio pelo CEP (api/frete.js). Se o serviço cair, vale o frete fixo antigo.
+ const ship={state:'idle',quote:null,cep:'',msg:'',seq:0};
+ const coupon=()=>state.coupon?.discount||0;
+ const goodsNow=()=>{const t=totals(cart,'standard',{coupon:coupon()});return t.subtotal-t.discount;};
+ const shipOpt=(value,title,sub,price,checked)=>`<label class="co-opt"><input type="radio" name="shipping" value="${esc(value)}" required ${checked?'checked':''}><span class="co-dot" aria-hidden="true"></span><span class="co-opt-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="co-opt-price">${price?money(price):'<b class="co-free">Grátis</b>'}</span></label>`;
+ const daysText=d=>Number.isInteger(d)?`Chega em até ${d} ${d===1?'dia útil':'dias úteis'} depois de pronta`:'Prazo informado na confirmação';
+ const renderShip=()=>{
+  const box=$('#co-ship'),keep=new FormData(form).get('shipping'),legend='<legend class="sr-only">Tipo de entrega</legend>';
+  if(ship.state==='ok'){
+   const g=goodsNow(),opts=ship.quote.options,pick=opts.some(o=>`me:${o.id}`===keep)?keep:`me:${opts[0].id}`;
+   box.innerHTML=legend+opts.map(o=>shipOpt(`me:${o.id}`,o.label,daysText(o.days),quotedDelivery(ship.quote,o.id,g),pick===`me:${o.id}`)).join('');
+  }else if(ship.state==='fixed'){
+   const std=totals(cart,'standard',{coupon:coupon()}).delivery,pick=keep==='express'?'express':'standard';
+   box.innerHTML=legend+shipOpt('standard','Padrão','5 a 8 dias úteis',std,pick==='standard')+shipOpt('express','Expressa','2 a 3 dias úteis',2490,pick==='express')+(ship.msg?`<p class="helper">${esc(ship.msg)}</p>`:'');
+  }else box.innerHTML=legend+`<p class="co-ship-msg">${esc(ship.state==='loading'?'Calculando o frete…':ship.msg||'Digite o CEP para ver as opções de entrega.')}</p>`;
+ };
+ const requote=async(force=false)=>{
+  const cep=el('cep').value.replace(/\D/g,'');
+  if(cep.length!==8){ship.state='idle';ship.quote=null;ship.cep='';ship.msg='';renderShip();summary();return;}
+  if(!live){ship.state='fixed';ship.msg='';renderShip();summary();return;}
+  if(!force&&cep===ship.cep&&ship.state!=='idle')return;
+  const my=++ship.seq,t=totals(cart);ship.cep=cep;ship.state='loading';renderShip();summary();
+  try{const q=await quoteShipping(cep,t.count,t.subtotal);if(my!==ship.seq)return;ship.quote=q;ship.state='ok';ship.msg='';}
+  catch(error){if(my!==ship.seq)return;ship.quote=null;
+   if(error.status===400||error.status===422||error.status===429){ship.state='idle';ship.msg=error.message;}
+   else{ship.state='fixed';ship.msg=error.status===503?'':'Não deu para calcular o frete exato agora. Vale o frete fixo da loja.';}}
+  renderShip();renderPayment();summary();
+ };
  // Resumo recolhido no celular e sempre aberto no computador, acompanhando o tamanho da tela.
  const mq=matchMedia('(max-width: 700px)'),coSum=$('.co-summary',form),syncSum=()=>{coSum.open=!mq.matches;};
  syncSum();mq.addEventListener?.('change',syncSum);
@@ -351,27 +378,30 @@ function renderCheckout(){
   for(const k of ['name','cep','city'])if(p?.[k]&&!el(k).value)el(k).value=p[k];
   if(p?.address&&!el('address').value){const a=splitAddress(p.address);for(const k of ['address','number','complement'])el(k).value=a[k];}
   if(p?.state&&!el('uf').value)el('uf').value=p.state;
+  if(p?.cpf&&!el('cpf').value)el('cpf').value=maskCPF(p.cpf);
+  if(p?.phone&&!el('phone').value)el('phone').value=maskPhone(p.phone);
   if(!el('name').value&&user.name)el('name').value=user.name;
+  requote();
  });}
  // Peças agrupadas por marca, com a etiqueta de cada uma
  const groups=new Map();for(const item of cart){const b=itemBrand(item);if(!groups.has(b.slug))groups.set(b.slug,{...b,items:[]});groups.get(b.slug).items.push(item);}
  $('#co-items').innerHTML=[...groups.values()].map(g=>`<div class="co-group" data-theme="${g.theme}"><span class="co-chip">${esc(g.name)}</span>${g.items.map(i=>`<div class="co-item">${itemThumb(i)}<span class="co-qty">${i.qty}</span><div><b>${esc(i.name)}</b><small>${esc(i.color)} · ${esc(i.size)}</small></div><strong>${money(i.price*i.qty)}</strong></div>`).join('')}</div>`).join('');
  const payment=()=>new FormData(form).get('payment');
  const summary=()=>{
-  const data=new FormData(form),t=totals(cart,data.get('shipping'),{coupon:state.coupon?.discount||0}),pay=data.get('payment');
+  const data=new FormData(form),shipping=data.get('shipping'),t=totals(cart,shipping||'me:none',{coupon:coupon(),quote:ship.quote}),pay=data.get('payment');
+  const shipName=!shipping?'':/^me:/.test(shipping)?(ship.quote?.options.find(o=>`me:${o.id}`===shipping)?.label||''):shipping==='express'?'Expressa':'Padrão';
   const inst=pay==='Cartão'?Number(data.get('installments')||1):1;
   $('#co-count').textContent=`${t.count} ${t.count===1?'peça':'peças'}`;
-  $('#co-price-standard').textContent=totals(cart,'standard',{coupon:state.coupon?.discount||0}).delivery?money(1490):'Grátis';
-  $('#checkout-summary').innerHTML=`<div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.promo?`<div class="summary-row summary-discount"><span>Promoção · peça mais barata grátis</span><span>−${money(t.promo)}</span></div>`:''}${t.coupon?`<div class="summary-row summary-discount"><span>Cupom ${esc(state.coupon.code)}</span><span>−${money(t.coupon)}</span></div>`:''}<div class="summary-row"><span>Entrega · ${data.get('shipping')==='express'?'Expressa':'Padrão'}</span><span>${t.delivery?money(t.delivery):'<b class="co-free">Grátis</b>'}</span></div>${promoProgressHTML({coupon:state.coupon?.discount||0,suggest:false})}<div class="summary-row summary-total"><span>Total</span><span>${money(t.total)}</span></div><p class="co-inst">${pay==='Cartão'?`${inst>1?`${inst}x de ${money(Math.ceil(t.total/inst))} sem juros`:`ou até ${INSTALLMENTS}x de ${money(Math.ceil(t.total/INSTALLMENTS))} sem juros`}`:pay==='Pix'?'à vista no Pix':'à vista no boleto'}</p>`;
+  $('#checkout-summary').innerHTML=`<div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.promo?`<div class="summary-row summary-discount"><span>Promoção · peça mais barata grátis</span><span>−${money(t.promo)}</span></div>`:''}${t.coupon?`<div class="summary-row summary-discount"><span>Cupom ${esc(state.coupon.code)}</span><span>−${money(t.coupon)}</span></div>`:''}<div class="summary-row"><span>Entrega${shipName?` · ${esc(shipName)}`:''}</span><span>${!shipping?'<small>informe o CEP</small>':t.delivery?money(t.delivery):'<b class="co-free">Grátis</b>'}</span></div>${promoProgressHTML({coupon:coupon(),suggest:false})}<div class="summary-row summary-total"><span>Total</span><span>${money(t.total)}</span></div><p class="co-inst">${pay==='Cartão'?`${inst>1?`${inst}x de ${money(Math.ceil(t.total/inst))} sem juros`:`ou até ${INSTALLMENTS}x de ${money(Math.ceil(t.total/INSTALLMENTS))} sem juros`}`:pay==='Pix'?'à vista no Pix':'à vista no boleto'}</p>`;
   $('#co-sum-total').textContent=money(t.total);$('#co-bar-total').textContent=money(t.total);
   $('#co-bar-inst').textContent=pay==='Cartão'&&inst>1?`${inst}x de ${money(Math.ceil(t.total/inst))}`:pay;
   return t;
  };
- const renderPayment=()=>{const keep=el('installments')?.value,t=totals(cart,new FormData(form).get('shipping'),{coupon:state.coupon?.discount||0});$('#co-pay-panel').innerHTML=PAY_PANEL[payment()](t.total);if(keep&&el('installments'))el('installments').value=keep;};
- form.addEventListener('change',e=>{if(['payment','shipping'].includes(e.target?.name)||e.target===form)renderPayment();summary();});
- renderPayment();summary();
+ const renderPayment=()=>{const keep=el('installments')?.value,t=totals(cart,new FormData(form).get('shipping')||'me:none',{coupon:coupon(),quote:ship.quote});$('#co-pay-panel').innerHTML=PAY_PANEL[payment()](t.total);if(keep&&el('installments'))el('installments').value=keep;};
+ form.addEventListener('change',e=>{if(e.target===form)renderShip();if(['payment','shipping'].includes(e.target?.name)||e.target===form)renderPayment();summary();});
+ renderShip();renderPayment();summary();
  // Cupom: prévia pelo banco (o pedido recalcula); mudar o código depois de aplicar desfaz o desconto.
- el('coupon').addEventListener('input',()=>{if(state.coupon){state.coupon=null;$('#co-cupom-msg').textContent='';summary();}});
+ el('coupon').addEventListener('input',()=>{if(state.coupon){state.coupon=null;$('#co-cupom-msg').textContent='';renderShip();summary();}});
  $('#co-apply').addEventListener('click',async()=>{
   const code=el('coupon').value.trim().toUpperCase(),msg=$('#co-cupom-msg');
   if(!code){msg.textContent='Digite o código do cupom.';return;}
@@ -381,21 +411,30 @@ function renderCheckout(){
    if(r?.ok){state.coupon={code:r.code,discount:r.discount_cents};msg.textContent=`Cupom ${r.code} aplicado: −${money(r.discount_cents)}.`;}
    else{state.coupon=null;msg.textContent=r?.message||'Cupom inválido ou expirado.';}
   }catch(error){state.coupon=null;msg.textContent=error.message;}
-  renderPayment();summary();
+  renderShip();renderPayment();summary();
  });
  const cepInput=el('cep');
- cepInput.addEventListener('input',()=>{cepInput.value=maskCEP(cepInput.value);if(cepInput.value.replace(/\D/g,'').length===8)checkoutCEP(form);});
- $('#fill-demo')?.addEventListener('click',()=>{for(const [key,value] of Object.entries({name:'Cliente de Exemplo',email:'cliente@example.com',cep:'60000-000',uf:'CE',city:'Fortaleza',address:'Rua de Exemplo',number:'123'}))el(key).value=value;});
+ cepInput.addEventListener('input',()=>{cepInput.value=maskCEP(cepInput.value);if(cepInput.value.replace(/\D/g,'').length===8)checkoutCEP(form);requote();});
+ el('cpf').addEventListener('input',e=>{e.target.value=maskCPF(e.target.value);e.target.setCustomValidity('');});
+ el('phone').addEventListener('input',e=>{e.target.value=maskPhone(e.target.value);e.target.setCustomValidity('');});
+ if(cepInput.value.replace(/\D/g,'').length===8)requote();
+ $('#fill-demo')?.addEventListener('click',()=>{setTimeout(()=>requote(),0);for(const [key,value] of Object.entries({name:'Cliente de Exemplo',email:'cliente@example.com',cep:'60000-000',uf:'CE',city:'Fortaleza',address:'Rua de Exemplo',number:'123',district:'Centro',cpf:'529.982.247-25'}))el(key).value=value;});
  form.addEventListener('submit',async e=>{
-  e.preventDefault();if(!form.reportValidity()||!cart.length)return;
+  e.preventDefault();
+  const cpfEl=el('cpf'),phoneEl=el('phone'),phoneDigits=phoneEl.value.replace(/\D/g,'');
+  cpfEl.setCustomValidity(cpfEl.value&&!validCPF(cpfEl.value)?'CPF inválido. Confira os números.':'');
+  phoneEl.setCustomValidity(phoneDigits&&!/^[0-9]{10,11}$/.test(phoneDigits)?'Celular com DDD, só números.':'');
+  if(!form.reportValidity()||!cart.length)return;
   const data=new FormData(form),pay=data.get('payment'),shipping=data.get('shipping'),button=$('.checkout-submit',form);
-  const extra={address:joinAddress(data),coupon:state.coupon?.code||null,installments:pay==='Cartão'?Number(data.get('installments')||1):1};
+  if(!shipping){toast(ship.state==='loading'?'Calculando o frete, só um instante.':'Informe o CEP e escolha a entrega.');el('cep').focus();return;}
+  const extra={address:joinAddress(data),coupon:state.coupon?.code||null,installments:pay==='Cartão'?Number(data.get('installments')||1):1,
+   district:String(data.get('district')||'').trim(),cpf:cpfEl.value.replace(/\D/g,''),phone:phoneDigits||null,quote_id:/^me:/.test(shipping)?ship.quote?.quote_id:null};
   let result;
   if(live){
    button.disabled=true;button.textContent='Registrando pedido…';
    try{result=await submitOrder(data,shipping,pay,extra);}
-   catch(error){toast(error.message);button.disabled=false;button.textContent='Finalizar compra';return;}
-  }else{const t=totals(cart,shipping);result={code:`AV-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0,4).toUpperCase()}`,status:'demo',count:t.count,subtotal_cents:t.subtotal,discount_cents:t.discount,delivery_cents:t.delivery,total_cents:t.total,installments:extra.installments};}
+   catch(error){toast(error.message);button.disabled=false;button.textContent='Finalizar compra';if(/frete|entrega indispon/i.test(error.message))requote(true);return;}
+  }else{const t=totals(cart,shipping,{quote:ship.quote});result={code:`AV-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0,4).toUpperCase()}`,status:'demo',count:t.count,subtotal_cents:t.subtotal,discount_cents:t.discount,delivery_cents:t.delivery,total_cents:t.total,installments:extra.installments};}
   const order={id:result.code,status:result.status,date:new Date().toISOString(),payment:pay,shipping,subtotal:result.subtotal_cents,discount:result.discount_cents||0,delivery:result.delivery_cents,total:result.total_cents,count:result.count,items:cart.map(({id,name,color,size,qty,price,preview,design})=>({id,name,color,size,qty,price,...(preview?{preview,design}:{})}))};
   orders=[order,...orders].slice(0,12);
   try{localStorage.setItem(ORDERS_KEY,JSON.stringify(orders));}catch{toast('Pedido confirmado nesta sessão. O histórico não pôde ser salvo no navegador.');}
@@ -424,7 +463,7 @@ async function submitOrder(data,shipping,payment,extra){
   if(design.prints)design.image_paths=prints.map(p=>p.image_path||null);
   return {kind:mode==='brief'?'brief':'custom',base:item.base,size:item.size,qty:item.qty,design,preview_path,image_path:arts.find(Boolean)??null};
  }));
- return rpc('place_order',{p_customer:{name:data.get('name'),email:data.get('email'),cep:data.get('cep'),uf:data.get('uf'),city:data.get('city'),address:extra.address,...(extra.coupon?{coupon:extra.coupon}:{}),...(payment==='Cartão'?{installments:extra.installments}:{})},p_shipping:shipping,p_payment:payment,p_items:items});
+ return rpc('place_order',{p_customer:{name:data.get('name'),email:data.get('email'),cep:data.get('cep'),uf:data.get('uf'),city:data.get('city'),address:extra.address,district:extra.district,cpf:extra.cpf,...(extra.phone?{phone:extra.phone}:{}),...(extra.quote_id?{quote_id:extra.quote_id}:{}),...(extra.coupon?{coupon:extra.coupon}:{}),...(payment==='Cartão'?{installments:extra.installments}:{})},p_shipping:shipping,p_payment:payment,p_items:items});
 }
 const STATUS_LABEL={aguardando_pagamento:'Aguardando pagamento',pago:'Pagamento confirmado',em_producao:'Em produção',enviado:'Enviado',entregue:'Entregue',cancelado:'Cancelado'};
 function orderRecordHTML(code,total,line,items){return `<article class="order-record"><strong>${esc(code)} · ${money(total)}</strong><p>${line}</p><ul>${items}</ul></article>`;}
@@ -1146,11 +1185,20 @@ function payInfoHTML(o){
  const como=p.method==='Pix'?'Pix':`Cartão de crédito · ${p.installments>1?`${esc(p.installments)}x de ${money(Math.ceil(p.paid_cents/p.installments))}`:'à vista'}`;
  return `<div class="adm-od-pay"><h3>Pagamento</h3><dl class="adm-od-sum"><div><dt>Situação</dt><dd>Pago ✓</dd></div><div><dt>Forma</dt><dd>${como}</dd></div><div><dt>Valor pago</dt><dd>${money(p.paid_cents)}</dd></div><div><dt>Quando</dt><dd>${esc(new Date(p.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</dd></div><div><dt>Onde</dt><dd>InfinitePay</dd></div></dl>${p.receipt_url&&/^https:\/\//.test(p.receipt_url)?`<p><a class="adm-link" href="${esc(p.receipt_url)}" target="_blank" rel="noopener">Ver comprovante ↗</a></p>`:''}</div>`;
 }
+// Etiqueta do Melhor Envio: comprada com o saldo da carteira, pelo api/frete.js
+function labelHTML(o){
+ const info=`<p class="adm-od-ship"><b>${esc(o.shipping_label||(o.shipping==='express'?'Frete expresso (fixo)':'Frete padrão (fixo)'))}</b>${Number.isInteger(o.shipping_days)?` · até ${o.shipping_days} dias úteis`:''}${Number.isInteger(o.quoted_cents)?` · etiqueta cotada em ${money(o.quoted_cents)}`:''}</p>`;
+ const track=o.tracking_code?`<p>Rastreio: <a class="adm-link" href="https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(o.tracking_code)}" target="_blank" rel="noopener">${esc(o.tracking_code)} ↗</a></p>`:'';
+ const act=o.label_url&&/^https:\/\//.test(o.label_url)?`<a class="button me-ghost" href="${esc(o.label_url)}" target="_blank" rel="noopener">Imprimir etiqueta ↗</a>`
+  :['pago','em_producao','enviado'].includes(o.status)?`<button type="button" class="button button-blue" data-label>Comprar e gerar etiqueta</button>`:'<p class="adm-sub">A etiqueta libera quando o pedido estiver pago.</p>';
+ return `<h3>Envio</h3>${info}${track}<div class="adm-acts">${act}</div>`;
+}
 function orderDetailHTML(o){
  const acts=(ORDER_FLOW[o.status]||[]).map(([to,l])=>`<button type="button" class="button ${to==='cancelado'?'me-ghost ad-danger':'button-blue'}" data-to="${to}">${l}</button>`).join('');
  return `<div class="adm-od"><div><h3>Peças</h3><ul class="adm-od-items">${o.items.map(i=>`<li><span>${i.qty}× ${esc(i.name)}<small>${esc(i.size)}${i.color?` · ${esc(i.color)}`:''}${i.kind!=='catalog'?' · personalizada':''}</small></span><b>${money(i.unit_price_cents*i.qty)}</b></li>`).join('')}</ul>
-<dl class="adm-od-sum"><div><dt>Subtotal</dt><dd>${money(o.subtotal_cents)}</dd></div>${o.discount_cents?`<div><dt>Descontos${o.coupon_code?` (${esc(o.coupon_code)})`:''}</dt><dd>− ${money(o.discount_cents)}</dd></div>`:''}<div><dt>Entrega ${o.shipping==='express'?'expressa':'padrão'}</dt><dd>${money(o.delivery_cents)}</dd></div><div class="tot"><dt>Total</dt><dd>${money(o.total_cents)}</dd></div></dl></div>
-<div>${payInfoHTML(o)}<h3>Entrega</h3><p class="adm-od-addr">${esc(o.customer_name)}<br>${esc(o.address)}<br>${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''} · CEP ${esc(o.cep)}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></p>
+<dl class="adm-od-sum"><div><dt>Subtotal</dt><dd>${money(o.subtotal_cents)}</dd></div>${o.discount_cents?`<div><dt>Descontos${o.coupon_code?` (${esc(o.coupon_code)})`:''}</dt><dd>− ${money(o.discount_cents)}</dd></div>`:''}<div><dt>Entrega · ${esc(o.shipping_label||(o.shipping==='express'?'expressa':'padrão'))}</dt><dd>${o.delivery_cents?money(o.delivery_cents):'Grátis'}</dd></div><div class="tot"><dt>Total</dt><dd>${money(o.total_cents)}</dd></div></dl></div>
+<div>${payInfoHTML(o)}<h3>Entrega</h3><p class="adm-od-addr">${esc(o.customer_name)}<br>${esc(o.address)}<br>${o.district?`${esc(o.district)} · `:''}${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''} · CEP ${esc(o.cep)}${o.cpf||o.phone?`<br>${o.cpf?`CPF ${esc(maskCPF(o.cpf))}`:''}${o.cpf&&o.phone?' · ':''}${o.phone?esc(maskPhone(o.phone)):''}`:''}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></p>
+${labelHTML(o)}
 <h3>Linha do tempo</h3><ol class="adm-tl">${o.events.map(e=>`<li><b>${esc(STATUS_LABEL[e.to]||(e.type==='payment_approved'?'Pagamento aprovado':e.type))}</b><small>${esc(new Date(e.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${e.source==='painel'?' · pelo painel':e.source==='infinitepay'?' · pela InfinitePay':''}</small></li>`).join('')}</ol>
 ${acts?`<div class="adm-acts">${acts}</div>`:''}</div></div>`;
 }
@@ -1158,24 +1206,50 @@ function orderRowHTML(o){
  const pieces=o.items.reduce((s,i)=>s+i.qty,0);
  return `<tr class="adm-order" data-code="${esc(o.code)}"><td><button type="button" class="adm-link" data-open aria-expanded="false">${esc(o.code)}</button></td><td>${esc(new Date(o.created_at).toLocaleDateString('pt-BR'))}</td><td>${esc(o.customer_name)}<small>${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''}</small></td><td>${pieces}</td><td><b>${money(o.total_cents)}</b><small>${esc(o.payment)}${o.installments>1?` em ${o.installments}x`:''}</small></td><td><span class="pill ${ORDER_PILL[o.status]||'off'}">${esc(STATUS_LABEL[o.status]||o.status)}</span></td></tr><tr class="adm-detail" data-detail="${esc(o.code)}" hidden><td colspan="6">${orderDetailHTML(o)}</td></tr>`;
 }
+// Quem envia: vai em todas as etiquetas do Melhor Envio (fica só no banco, visível só para admin)
+async function senderForm(form,btn){
+ if(!form.hidden){form.hidden=true;btn.setAttribute('aria-expanded','false');return;}
+ form.hidden=false;btn.setAttribute('aria-expanded','true');form.innerHTML='<p class="helper">Carregando…</p>';
+ let s={};try{s=await adminShippingSender()||{};}catch(error){form.innerHTML=`<p class="helper">${esc(error.message)}</p>`;return;}
+ const f=(name,label,attrs='')=>`<label>${label}<input name="${name}" value="${esc(s[name]||'')}" ${attrs}></label>`;
+ form.innerHTML=`<h2>Remetente das etiquetas</h2><p class="adm-sub">Sai como remetente em todas as etiquetas. Use o CPF ou o CNPJ da conta do Melhor Envio.</p>
+<div class="adm-sender-grid">${f('name','Nome ou empresa','required maxlength="80"')}${f('document','CPF ou CNPJ','required inputmode="numeric" maxlength="18"')}${f('phone','Telefone com DDD','required inputmode="tel" maxlength="16"')}${f('email','E-mail','type="email" maxlength="120"')}
+${f('cep','CEP','required inputmode="numeric" maxlength="9"')}${f('uf','UF','required maxlength="2" style="text-transform:uppercase"')}${f('city','Cidade','required maxlength="80"')}${f('district','Bairro','required maxlength="60"')}
+${f('address','Rua','required maxlength="110"')}${f('number','Número','required maxlength="10"')}${f('complement','Complemento','maxlength="40"')}</div>
+<div class="adm-acts"><button type="submit" class="button button-blue">Salvar remetente</button></div>`;
+ if(!s.cep)form.elements.namedItem('cep').value='59086-420';
+ form.onsubmit=async e=>{e.preventDefault();if(!form.reportValidity())return;
+  const d=Object.fromEntries(new FormData(form));d.uf=String(d.uf).toUpperCase();
+  try{await adminSetShippingSender(d);toast('Remetente salvo.');form.hidden=true;btn.setAttribute('aria-expanded','false');}catch(error){toast(error.message);}};
+}
 async function adminOrders(main){
  const qs=new URLSearchParams(location.search),status=STATUS_LABEL[qs.get('situacao')]?qs.get('situacao'):'',search=(qs.get('busca')||'').slice(0,80);
- let limit=50,open=null;
+ let limit=50,open=null,lastOrders=[];
  const load=async()=>{
   const data=await adminListOrders({status:status||null,search:search||null,limit});
   if(!adminStill('pedidos'))return;
+  lastOrders=data.orders;
   const c=data.counts||{},all=Object.values(c).reduce((a,b)=>a+(+b||0),0);
   const chips=[['','Todos',all],...Object.keys(STATUS_LABEL).map(k=>[k,STATUS_LABEL[k],c[k]||0])];
-  main.innerHTML=`<header class="adm-top"><div><h1>Pedidos</h1><p class="adm-sub">Marque cada pedido conforme ele anda. Só pedidos pagos entram no financeiro e nas vendas das marcas.</p></div></header>
+  main.innerHTML=`<header class="adm-top"><div><h1>Pedidos</h1><p class="adm-sub">Marque cada pedido conforme ele anda. Só pedidos pagos entram no financeiro e nas vendas das marcas.</p></div><button type="button" class="button me-ghost" id="adm-sender-btn" aria-expanded="false">Remetente das etiquetas</button></header>
+<form class="adm-card adm-sender" id="adm-sender" hidden></form>
 <div class="adm-filters"><div class="adm-chips" role="group" aria-label="Filtrar por situação">${chips.map(([k,l,n])=>`<a class="adm-chip${k===status?' on':''}" href="${adminBase()}?aba=pedidos${k?`&situacao=${k}`:''}"${k===status?' aria-current="true"':''}>${l} <b>${n}</b></a>`).join('')}</div>
 <form class="adm-search" id="adm-search" role="search"><input type="search" name="q" value="${esc(search)}" placeholder="Código, nome ou e-mail" maxlength="80" aria-label="Buscar pedidos"><button class="button me-ghost" type="submit">Buscar</button></form></div>
 ${data.orders.length?`<div class="adm-card adm-table-card"><table class="adm-table"><thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Peças</th><th>Total</th><th>Situação</th></tr></thead><tbody>${data.orders.map(orderRowHTML).join('')}</tbody></table></div>${data.orders.length>=limit?'<button type="button" class="button me-ghost adm-more" id="adm-more">Carregar mais</button>':''}`:`<div class="adm-card adm-empty"><h2>${search?'Nenhum pedido encontrado':status?`Nenhum pedido em "${esc(STATUS_LABEL[status])}"`:'Nenhum pedido ainda'}</h2><p>Quando alguém comprar na loja, o pedido aparece aqui.</p></div>`}`;
   $('#adm-search',main).addEventListener('submit',e=>{e.preventDefault();const q=e.target.elements.namedItem('q').value.trim();navigate(`/${adminBase()}?aba=pedidos${status?`&situacao=${status}`:''}${q?`&busca=${encodeURIComponent(q)}`:''}`);});
   $('#adm-more',main)?.addEventListener('click',()=>{limit+=50;load();});
+  $('#adm-sender-btn',main).addEventListener('click',()=>senderForm($('#adm-sender',main),$('#adm-sender-btn',main)));
   const toggle=(code,force)=>{const safe=String(code).replace(/["\\]/g,''),row=$(`.adm-order[data-code="${safe}"]`,main),det=$(`.adm-detail[data-detail="${safe}"]`,main);if(!row||!det)return;const show=force??det.hidden;det.hidden=!show;row.classList.toggle('on',show);$('[data-open]',row).setAttribute('aria-expanded',String(show));open=show?code:null;};
   $$('.adm-order',main).forEach(r=>r.addEventListener('click',()=>toggle(r.dataset.code)));
   $$('.adm-detail',main).forEach(r=>r.addEventListener('click',async e=>{
-   const to=e.target.closest('[data-to]')?.dataset.to;if(!to)return;const code=r.dataset.detail;
+   const code=r.dataset.detail,lb=e.target.closest('[data-label]');
+   if(lb){const o=lastOrders.find(x=>x.code===code);
+    if(!await ask({title:'Comprar etiqueta',text:`A etiqueta de <strong>${esc(o?.shipping_label||'frete')}</strong> do pedido <strong>${esc(code)}</strong> é paga com o saldo da carteira do Melhor Envio${Number.isInteger(o?.quoted_cents)?` (cotada em ${money(o.quoted_cents)})`:''}. Depois o pedido fica como “Enviado” e o cliente recebe o rastreio por e-mail.`,ok:'Comprar e gerar',cancel:'Voltar'}))return;
+    lb.disabled=true;lb.textContent='Gerando etiqueta…';
+    try{const out=await adminMakeLabel(code);toast(out.emailed?'Etiqueta pronta. O cliente recebeu o rastreio por e-mail.':'Etiqueta pronta.');open=code;await load();adminBadges();}
+    catch(error){toast(error.message);lb.disabled=false;lb.textContent='Comprar e gerar etiqueta';}
+    return;}
+   const to=e.target.closest('[data-to]')?.dataset.to;if(!to)return;
    if(to==='cancelado'&&!await ask({title:'Cancelar pedido',text:`O pedido <strong>${esc(code)}</strong> sai das vendas e do financeiro.`,ok:'Cancelar pedido',cancel:'Voltar',danger:true}))return;
    try{await adminSetOrderStatus(code,to);toast(`Pedido ${code}: ${STATUS_LABEL[to]}.`);open=code;await load();adminBadges();}catch(error){toast(error.message);}
   }));
@@ -1691,11 +1765,12 @@ $('#google-signin').addEventListener('click',()=>{setAuthStatus('Redirecionando 
 const ORDER_STATUS={aguardando_pagamento:'Aguardando pagamento',pago:'Pagamento confirmado',em_producao:'Em produção',enviado:'Enviado',entregue:'Entregue',cancelado:'Cancelado'};
 async function loadProfile(){if(profile||!getUser())return profile;try{profile=await fetchProfile();}catch{profile=null;}return profile;}
 const UF_LIST=[['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
-function shipLabel(s){return s==='express'?'Frete expresso':'Frete padrão';}
+function shipLabel(s,label){return label||(s==='express'?'Frete expresso':'Frete padrão');}
+const trackLink=code=>code?` · <a href="https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(code)}" target="_blank" rel="noopener">Rastrear ${esc(code)}</a>`:'';
 function orderCardHTML(o){
  const items=(o.order_items||[]).map(i=>`<li><span class="oi-name">${esc(i.name)}</span><span class="oi-meta">${baseName(i.base)} · Tam ${esc(i.size)} · ${esc(i.qty)}×</span><span class="oi-price">${money((i.unit_price_cents||0)*i.qty)}</span></li>`).join('');
  const st=o.status||'';
- return `<article class="order-card"><div class="order-card-top"><div class="order-code-wrap"><span class="order-code">${esc(o.code)}</span><span class="order-date">${esc(new Date(o.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))}</span></div><span class="status-badge status-${esc(st)}">${esc(ORDER_STATUS[st]||st)}</span></div><ul class="order-items">${items}</ul><div class="order-card-foot"><span class="order-ship">${esc(shipLabel(o.shipping))} · ${esc(o.payment)}</span><span class="order-total">Total <strong>${money(o.total_cents)}</strong></span></div></article>`;
+ return `<article class="order-card"><div class="order-card-top"><div class="order-code-wrap"><span class="order-code">${esc(o.code)}</span><span class="order-date">${esc(new Date(o.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))}</span></div><span class="status-badge status-${esc(st)}">${esc(ORDER_STATUS[st]||st)}</span></div><ul class="order-items">${items}</ul><div class="order-card-foot"><span class="order-ship">${esc(shipLabel(o.shipping,o.shipping_label))} · ${esc(o.payment)}${trackLink(o.tracking_code)}</span><span class="order-total">Total <strong>${money(o.total_cents)}</strong></span></div></article>`;
 }
 function maskCEP(s){return s.replace(/\D/g,'').slice(0,8).replace(/(\d{5})(\d)/,'$1-$2');}
 function maskCPF(s){return s.replace(/\D/g,'').slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');}
@@ -1716,6 +1791,7 @@ async function checkoutCEP(form){
   const res=await fetch(`https://viacep.com.br/ws/${digits}/json/`);if(!res.ok)throw 0;const d=await res.json();
   if(d.erro){status.textContent='CEP não encontrado. Confira os números.';return;}
   if(d.uf)el('uf').value=d.uf;if(d.localidade)el('city').value=d.localidade;
+  if(d.bairro&&el('district')&&!el('district').value.trim())el('district').value=d.bairro;
   if(d.logradouro&&!el('address').value.trim()){el('address').value=d.logradouro;el('address').focus();}
   status.textContent='Endereço preenchido pelo CEP. Confira e coloque o número.';
  }catch{status.textContent='Não foi possível buscar o CEP agora. Preencha manualmente.';}

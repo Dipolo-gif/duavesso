@@ -135,3 +135,30 @@ Até breve,
 Equipe Duavesso`;
   return { subject: first ? `${first}, sua conta na Duavesso está ativa` : 'Sua conta na Duavesso está ativa', html, text };
 }
+
+// ---------- Pedido enviado (sai quando a etiqueta é gerada no painel) ----------
+export const trackingURL = code => `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(code)}`;
+export function shippedEmail({ name = '', code = '', tracking = '', service = '' } = {}) {
+  const first = esc(String(name).trim().split(/\s+/)[0] || '');
+  const link = tracking ? trackingURL(tracking) : '';
+  const html = layout({
+    preheader: tracking ? `Código de rastreio: ${tracking}` : 'Seu pedido foi despachado.',
+    title: first ? `${first}, seu pedido está a caminho!` : 'Seu pedido está a caminho!',
+    body: p(`O pedido <strong>${esc(code)}</strong> foi embalado e despachado${service ? ` por <strong>${esc(service)}</strong>` : ''}.`)
+      + (tracking
+        ? p(`Código de rastreio: <strong>${esc(tracking)}</strong>. Pode levar até um dia útil para as primeiras atualizações aparecerem.`)
+          + button(link, 'Acompanhar a entrega')
+        : p('Assim que a transportadora liberar o código de rastreio, ele aparece em “Meus pedidos” no site.'))
+      + `<p style="margin:26px 0 0;font-size:16px;line-height:1.6;color:#3a3b40;">Até já,<br><strong style="color:${INK};">Equipe Duavesso</strong></p>`,
+    footerNote: 'E-mail automático sobre o seu pedido em duavesso.co. As respostas não são lidas.',
+    simpleFooter: true,
+  });
+  const text = `${first ? `${first}, seu pedido` : 'Seu pedido'} está a caminho!
+
+O pedido ${code} foi embalado e despachado${service ? ` por ${service}` : ''}.
+${tracking ? `Código de rastreio: ${tracking}\nAcompanhe: ${link}` : 'O código de rastreio aparece em "Meus pedidos" no site assim que a transportadora liberar.'}
+
+Até já,
+Equipe Duavesso`;
+  return { subject: `Pedido ${code} a caminho`, html, text };
+}
