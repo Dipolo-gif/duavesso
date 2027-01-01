@@ -21,6 +21,10 @@
     <image:image><image:loc>https://duavesso.co/assets/og-duavesso.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://duavesso.co/marcas/estampet</loc>
+    <image:image><image:loc>https://duavesso.co/assets/og-duavesso.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://duavesso.co/marcas/try84</loc>
     <image:image><image:loc>https://duavesso.co/assets/try84-bola.jpg</image:loc></image:image>
   </url>

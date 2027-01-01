@@ -173,6 +173,16 @@ input[type=range]:disabled{opacity:.4}
 .brand[data-theme=geek] .brand-drop{background:#141519;color:#eceef2;border-color:#23252c}
 [data-theme=geek] .brand-drop-art{font-family:ui-monospace,'Courier New',monospace;color:#3a5bff}
 [data-theme=geek] .brand-drop-soon,[data-theme=geek] .brand-soon,[data-theme=geek] .brand-site{color:#8b90a0}
+/* tema pet: laranja e creme do cartaz, contorno preto (estampet) */
+.brand-card[data-theme=pet]{background:#f26a1b;color:#fff;border-color:#161412}
+.brand[data-theme=pet] .brand-hero{background:#fff4e6;color:#161412}
+[data-theme=pet] .brand-kicker,[data-theme=pet] .brand-ver{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f26a1b}
+[data-theme=pet] .brand-logo-word{font-weight:800;letter-spacing:-1px;color:#161412}
+.brand[data-theme=pet] .brand-lead{color:#5f5650}
+.brand[data-theme=pet] .brand-drop{background:#fff;color:#161412;border-color:#161412}
+[data-theme=pet] .brand-drop-art{font-weight:800;color:#f26a1b}
+[data-theme=pet] .brand-drop-soon,[data-theme=pet] .brand-soon,[data-theme=pet] .brand-site{color:#5f5650}
+.co-group[data-theme=pet]{--chip-bg:#ffe2c6;--chip-fg:#161412}
 /* tema rugby: monocromático industrial (try84) */
 .brand-card[data-theme=rugby]{background:#1c1d1f;color:#ececec;border-color:#333}
 .brand[data-theme=rugby] .brand-hero{background:#1c1d1f;color:#ececec;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:14px 14px}
