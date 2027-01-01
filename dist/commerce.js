@@ -37,6 +37,30 @@ export const PRODUCTS=[
  {id:'geek-ronin',brand:'geek',name:'Ronin',category:'graphic',color:BLACK.color,base:BLACK.base,swatch:BLACK.swatch,price:14390,compareAt:15990,tag:'ESTAMPA GEEK',graphic:'',graphicClass:'',variants:[{...BLACK,photos:poses('geek-ronin-preto')},{...OFF_WHITE,photos:poses('geek-ronin-branco')}],description:'Uma katana e uma folha de bordo vermelha no peito e, nas costas, o ronin de chapéu de palha diante do sol vermelho. Oversized em malha de 210 g/m², em preto e off white.',print:DTF,...MARILEUS_SPEC},
  {id:'geek-critical',brand:'geek',name:'Critical Fate',category:'graphic',color:BLACK.color,base:BLACK.base,swatch:BLACK.swatch,price:14390,compareAt:15990,tag:'ESTAMPA GEEK',graphic:'',graphicClass:'',variants:[{...BLACK,photos:poses('geek-critical-preto')},{...OFF_WHITE,photos:poses('geek-critical-branco')}],description:'Um d20 preso a uma adaga, com estrela e traço azul, no peito e, nas costas, o dragão enroscado numa lua crescente segurando o d20 pela corrente, e uma mão de esqueleto empunhando a adaga. Para quem decide o destino na rolagem. Oversized em preto e off white.',print:DTF,...MARILEUS_SPEC},
 ];
+// A Costa Store (marca de camisetas da barbearia): 2 peças, Onda e Farol. Na ficha a pessoa escolhe a
+// modelagem e a cor; cada combinação é uma variante com base própria ('<modelagem>-<cor>', ex.: 'bulk-gray',
+// migração 0027) e 4 fotos (costas e frente, nele e nela), geradas por scripts/build-acosta-colecao.py.
+const ACOSTA_TONES={preto:{tone:'Preta',key:'black',swatch:'#1f2022'},offwhite:{tone:'Off white',key:'white',swatch:'#efece3'},cinza:{tone:'Cinza',key:'gray',swatch:'#8e9094'}};
+const ACOSTA_FITS={
+ marmo:{label:'Oversized Marmorizada',short:'Marmorizada',colors:['preto','offwhite','cinza'],fabric:'Malha de algodão com lavagem marmorizada',finish:'Lavagem marmorizada: cada peça sai com manchas únicas, com cara de usada e vivida',fit:'Oversized: ombro caído e corpo amplo. Para menos volume, escolha um tamanho abaixo.'},
+ bulk:{label:'Oversized Bulk',short:'Bulk',colors:['preto','offwhite','cinza'],fabric:'Malha de algodão encorpada (bulk)',finish:'Gola canelada e estrutura firme, que não perde a forma',fit:'Oversized encorpada, com caimento estruturado e quadrado. Para menos volume, escolha um tamanho abaixo.'},
+ suedine:{label:'Oversized Suedine',short:'Suedine',colors:['preto','offwhite','cinza'],fabric:'Malha suedine, de toque macio e aveludado',finish:'Gola canelada e toque de pêssego',fit:'Oversized: ombro caído e caimento solto. Para menos volume, escolha um tamanho abaixo.'},
+ tshirt:{label:'T-shirt',short:'T-shirt',colors:['preto','offwhite'],fabric:'Malha de algodão',finish:'Gola canelada e bainha reta',fit:'T-shirt tradicional: corte reto e mais rente ao corpo.'}
+};
+const ACOSTA_PRINTS={
+ onda:{name:'Onda',text:'Uma onda quebrando no pôr do sol, com ACOSTA STORE nas costas e o mesmo quadro em miniatura no peito.'},
+ farol:{name:'Farol',text:'A placa da A Costa Store com o farol e o mar em azul nas costas, e o brasão pequeno no peito.'}
+};
+export const ACOSTA_PRODUCTS=Object.entries(ACOSTA_PRINTS).map(([pk,pr])=>{
+ const variants=Object.entries(ACOSTA_FITS).flatMap(([fk,f])=>f.colors.map(c=>{const t=ACOSTA_TONES[c];return {
+  base:`${fk}-${t.key}`,color:`${t.tone} · ${f.label}`,tone:t.tone,swatch:t.swatch,fit:fk,fitLabel:f.label,
+  fabric:f.fabric,finish:f.finish,fitText:f.fit,photos:[1,2,3,4].map(n=>`acosta-${pk}-${fk}-${c}-${n}`)};}));
+ const f0=ACOSTA_FITS.marmo;
+ return {id:`acosta-${pk}`,brand:'acosta',name:pr.name,category:'graphic',color:variants[0].color,base:variants[0].base,swatch:variants[0].swatch,price:15000,tag:'A COSTA STORE',graphic:'',graphicClass:'',variants,
+  description:`${pr.text} Escolha a modelagem: oversized marmorizada, bulk ou suedine (preta, off white ou cinza), ou t-shirt tradicional (preta ou off white).`,
+  print:DTF,fabric:f0.fabric,finish:f0.finish,fit:f0.fit,care:CARE};
+});
+PRODUCTS.push(...ACOSTA_PRODUCTS);
 export function setProducts(list){PRODUCTS.splice(0,PRODUCTS.length,...list);}
 // Preço "de/por": compareAt é o preço antigo (riscado). Devolve o desconto em % (0 se não está em promoção).
 export const discountOf=p=>p&&p.compareAt>p.price?Math.round((1-p.price/p.compareAt)*100):0;

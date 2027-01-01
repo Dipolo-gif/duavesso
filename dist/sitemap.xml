@@ -70,4 +70,18 @@
     <image:image><image:loc>https://duavesso.co/assets/geek-critical-preto-2-1024.jpg</image:loc></image:image>
     <image:image><image:loc>https://duavesso.co/assets/geek-critical-preto-3-1024.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://duavesso.co/produto/acosta-onda</loc>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-onda-marmo-preto-1-1024.jpg</image:loc></image:image>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-onda-marmo-preto-2-1024.jpg</image:loc></image:image>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-onda-marmo-preto-3-1024.jpg</image:loc></image:image>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-onda-marmo-preto-4-1024.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://duavesso.co/produto/acosta-farol</loc>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-farol-marmo-preto-1-1024.jpg</image:loc></image:image>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-farol-marmo-preto-2-1024.jpg</image:loc></image:image>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-farol-marmo-preto-3-1024.jpg</image:loc></image:image>
+    <image:image><image:loc>https://duavesso.co/assets/acosta-farol-marmo-preto-4-1024.jpg</image:loc></image:image>
+  </url>
 </urlset>

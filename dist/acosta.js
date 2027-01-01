@@ -1,9 +1,21 @@
 // A Costa Store: site exclusivo da marca de camisetas da barbearia, na duavesso (Edição Lifestyle).
-// Sem peças ainda: entradas no scroll e a lista de aviso (a mesma newsletter da duavesso).
-import {rpc,fetchBrand} from './api.js';
+// Coleção: as 2 peças (Onda e Farol) levam para a ficha da peça na duavesso, onde se escolhe modelagem,
+// cor e tamanho. O preço vem do banco (editável no admin). Também: entradas no scroll e a lista de aviso.
+import {rpc,fetchBrand,fetchLivePrices} from './api.js';
+import {PRODUCTS,money} from './commerce.js';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Cards da coleção (antes das entradas no scroll, para os cards também entrarem)
+const own=PRODUCTS.filter(p=>p.brand==='acosta');
+const pic=(name,alt)=>`<picture><source type="image/webp" srcset="assets/${name}-400.webp 400w, assets/${name}-800.webp 800w" sizes="(max-width:900px) 90vw, 520px"><img src="assets/${name}-1024.jpg" alt="${alt}" width="1024" height="1536" loading="lazy"></picture>`;
+function paintCards(){
+ $('#col-grid').innerHTML=own.map(p=>{const v=p.variants.find(x=>x.base==='bulk-black')||p.variants[0],alt=p.variants.find(x=>x.base==='bulk-white')||v;
+  return `<a class="piece r" href="produto/${p.id}"><div class="piece-img">${pic(v.photos[0],`${p.name}: costas`)}<span class="piece-alt">${pic(alt.photos[0],'')}</span></div><div class="piece-meta"><h3>${p.name}</h3><span class="piece-price">${money(p.price)}</span></div><p>${p.description.split('. ')[0]}.</p><span class="piece-cta">Escolher modelagem e cor →</span></a>`;}).join('');
+}
+paintCards();
+fetchLivePrices().then(rows=>{if(!Array.isArray(rows))return;let ch=false;for(const r of rows){const p=own.find(x=>x.id===r.id);if(p&&Number.isInteger(r.price_cents)&&p.price!==r.price_cents){p.price=r.price_cents;ch=true;}}if(ch){paintCards();$$('#col-grid .r').forEach(el=>el.classList.add('in'));}}).catch(()=>{});
 
 const els=$$('.r');
 if(!still&&'IntersectionObserver' in window){

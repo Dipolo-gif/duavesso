@@ -1288,3 +1288,10 @@ html.admin-area .me-gate{margin-top:18vh;padding:0 20px}
 .tk-code{margin:6px 0 10px}
 .tk-cancel{padding:12px 14px;border-radius:10px;background:#fdecec;color:#8a1c1c}
 @media (max-width:520px){.tk-steps b{font-size:10.5px}}
+/* Seletor de modelagem (peças com várias modelagens, como as da A Costa Store) */
+.fit-select{margin:18px 0 4px}
+.fit-select .field-label{font-size:13px;font-weight:600}
+.fit-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.fit-options button{border:1px solid var(--line);background:#fff;color:var(--ink);height:46px;font-size:13.5px;font-weight:600;padding:0 10px;cursor:pointer}
+.fit-options button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.detail-swatch[hidden]{display:none}

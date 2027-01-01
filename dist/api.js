@@ -344,3 +344,9 @@ export const quoteShipping=(cep,pieces,goods_cents)=>freteAPI({cep,pieces,goods_
 export async function adminMakeLabel(code){const h=await authHeaders();return freteAPI({acao:'etiqueta',code},{Authorization:h.Authorization});}
 export const adminShippingSender=()=>rpc('admin_shipping_sender',{});
 export const adminSetShippingSender=data=>rpc('admin_set_shipping_sender',{p_data:data});
+
+// Preços do banco (o site mostra o que o place_order cobra) e edição do preço no admin (migração 0027)
+export async function fetchLivePrices(){
+ try{const res=await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,price_cents,compare_at_cents&active=eq.true`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});return res.ok?await res.json():null;}catch{return null;}
+}
+export const adminSetProductPrice=(id,price)=>rpc('admin_set_product_price',{p_product_id:id,p_price_cents:price});

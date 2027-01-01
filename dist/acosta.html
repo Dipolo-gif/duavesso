@@ -28,10 +28,10 @@
   <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></symbol>
 </svg>
 
-<div class="ribbon" role="note">Camisetas da barbearia · Primeira leva chegando</div>
+<div class="ribbon" role="note">Coleção nº 01 · Onda e Farol · 4 modelagens</div>
 <header class="top">
   <a class="top-name" href="acosta#topo" aria-label="A Costa Store, início"><img src="assets/acosta-icon.png" alt="" width="40" height="40"><span>A Costa <em>Store</em></span></a>
-  <nav aria-label="Principal"><a href="acosta#marca">A marca</a><a href="acosta#colecao">Coleção</a><a class="top-cta" href="acosta#lista">Avise-me</a></nav>
+  <nav aria-label="Principal"><a href="acosta#marca">A marca</a><a href="acosta#lista">Novidades</a><a class="top-cta" href="acosta#colecao">Coleção</a></nav>
 </header>
 
 <main>
@@ -41,7 +41,7 @@
       <h1 id="titulo">Do corte bem feito<br><em>pra rua.</em></h1>
       <p class="lead">A Costa Store é a linha de camisetas que nasceu dentro da barbearia: o mesmo capricho da cadeira, com alma de porto, farol e beira-mar.</p>
       <div class="actions">
-        <a class="btn" href="acosta#lista">Quero saber do lançamento</a>
+        <a class="btn" href="acosta#colecao">Ver a coleção</a>
         <a class="link" href="acosta#marca">Conhecer a marca</a>
       </div>
     </div>
@@ -70,25 +70,26 @@
   </section>
 
   <section class="collection" id="colecao" aria-labelledby="col-titulo">
-    <div class="wrap col-grid">
-      <div class="frame r">
-        <p class="frame-small">Coleção nº 01</p>
-        <p class="frame-big">Em produção</p>
-        <p class="frame-small">Camisetas</p>
+    <div class="wrap">
+      <div class="col-head r">
+        <p class="kicker">Coleção nº 01</p>
+        <h2 id="col-titulo">Duas estampas. Quatro modelagens.</h2>
+        <p>Escolha a estampa e, na peça, a modelagem e a cor: oversized marmorizada, bulk ou suedine (preta, off white ou cinza), ou t-shirt tradicional (preta ou off white).</p>
       </div>
-      <div class="r">
-        <p class="kicker">Coleção</p>
-        <h2 id="col-titulo">A primeira leva está saindo do porto.</h2>
-        <p>As primeiras camisetas da A Costa Store estão sendo preparadas. Quando chegarem, vão aparecer aqui e na vitrine da duavesso, com compra pelo site.</p>
-        <div class="actions"><a class="btn btn-light" href="acosta#lista">Me avisa quando lançar</a></div>
-      </div>
+      <div class="col-grid" id="col-grid"></div>
+      <ul class="fits r" aria-label="Modelagens">
+        <li><b>Oversized Marmorizada</b>lavagem com manchas únicas</li>
+        <li><b>Oversized Bulk</b>malha encorpada e estruturada</li>
+        <li><b>Oversized Suedine</b>toque macio e aveludado</li>
+        <li><b>T-shirt</b>corte tradicional</li>
+      </ul>
     </div>
   </section>
 
   <section class="list wrap" id="lista" aria-labelledby="lista-titulo">
     <p class="kicker">Avise-me</p>
-    <h2 id="lista-titulo">Seja o primeiro a vestir.</h2>
-    <p>Deixa seu e-mail e a gente avisa quando a primeira coleção chegar. Só o aviso, sem spam.</p>
+    <h2 id="lista-titulo">Fique sabendo das próximas.</h2>
+    <p>Deixa seu e-mail e a gente avisa quando sair estampa nova. Só o aviso, sem spam.</p>
     <form id="lista-form" novalidate>
       <label class="sr" for="email">Seu e-mail</label>
       <div class="field"><input id="email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="seu@email.com"><button type="submit">Me avisa</button></div>
@@ -101,7 +102,7 @@
 <footer>
   <div class="wrap foot">
     <div class="foot-name"><img src="assets/acosta-icon.png" alt="" width="48" height="48" loading="lazy"><span>A Costa <em>Store</em></span></div>
-    <nav aria-label="Rodapé"><a href="acosta#marca">A marca</a><a href="acosta#colecao">Coleção</a><a href="acosta#lista">Avise-me</a><a href="marcas/acosta">A Costa Store na duavesso</a><a href="/">Voltar ao marketplace</a></nav>
+    <nav aria-label="Rodapé"><a href="acosta#marca">A marca</a><a href="acosta#colecao">Coleção</a><a href="acosta#lista">Novidades</a><a href="marcas/acosta">A Costa Store na duavesso</a><a href="/">Voltar ao marketplace</a></nav>
     <p class="fine">© 2027 A Costa Store · Edição Lifestyle da <a href="/">duavesso</a></p>
   </div>
 </footer>
