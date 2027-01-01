@@ -103,8 +103,8 @@ async function authFetch(path,body,method='POST',extra={}){
 }
 
 // Conta ---------------------------------------------------------------------------
-export async function signUp(email,password,name){
- const data=await authFetch('signup',{email,password,data:{name}});
+export async function signUp(email,password,name,marketing=false){
+ const data=await authFetch('signup',{email,password,data:{name,marketing:!!marketing}});
  if(data?.access_token){setSession(data,true);return {confirmed:true};}
  return {confirmed:false};
 }
@@ -328,3 +328,7 @@ export async function payOrder(code,email){
 }
 // Confere na InfinitePay o pagamento de quem acabou de voltar para a loja.
 export const checkPayment=({order_nsu,transaction_nsu,slug,receipt_url=''})=>pagamentoAPI({check:{order_nsu,transaction_nsu,slug,receipt_url}});
+
+// Preferência de e-mails de promoção (Minha conta)
+export const myEmailPreferences=()=>rpc('my_email_preferences',{});
+export const setMyMarketing=on=>rpc('set_my_marketing',{p_on:!!on});
