@@ -313,7 +313,7 @@ export function dataURLToBlob(dataURL){
 // Desligado até a InfiniteTag estar configurada na Vercel (INFINITEPAY_HANDLE, lida por api/pagamento.js).
 // Ligado: depois do place_order o cliente vai para a página de pagamento da InfinitePay (Pix ou cartão
 // em até 12x) e volta para a loja em /?pagamento=retorno.
-export const PAGAMENTO_ONLINE=false;
+export const PAGAMENTO_ONLINE=true;
 async function pagamentoAPI(body){
  const r=await net('/api/pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const out=await r.json().catch(()=>({}));
