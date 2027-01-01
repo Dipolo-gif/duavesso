@@ -440,7 +440,7 @@ $('#view-orders').addEventListener('click',()=>{
   e.preventDefault();const form=e.target,out=$('#lookup-result');if(!form.reportValidity())return;
   out.textContent='Consultando…';
   try{const o=await rpc('get_order',{p_code:new FormData(form).get('code'),p_email:new FormData(form).get('email')});
-   out.innerHTML=o?orderRecordHTML(o.code,o.total_cents,`${esc(STATUS_LABEL[o.status]||o.status)} · ${esc(new Date(o.created_at).toLocaleDateString('pt-BR'))} · ${esc(o.payment)}`,(o.items||[]).map(i=>`<li>${esc(i.name)} · ${baseName(i.base)} · ${esc(i.size)} × ${esc(i.qty)}</li>`).join(''))+(PAGAMENTO_ONLINE&&o.status==='aguardando_pagamento'?'<button type="button" class="button button-blue" id="pay-now">Pagar agora <span>→</span></button><p class="helper">Pix ou cartão em até 12x, na página segura da InfinitePay.</p>':''):'<p class="helper">Nenhum pedido encontrado com esse código e e-mail.</p>';
+   out.innerHTML=o?orderRecordHTML(o.code,o.total_cents,`${esc(STATUS_LABEL[o.status]||o.status)} · ${esc(new Date(o.created_at).toLocaleDateString('pt-BR'))} · ${esc(o.payment)}${o.payment==='Cartão'&&o.installments>1?` em ${esc(o.installments)}x`:''}${o.paid_at?` · pago em ${esc(new Date(o.paid_at).toLocaleDateString('pt-BR'))}`:''}`,(o.items||[]).map(i=>`<li>${esc(i.name)} · ${baseName(i.base)} · ${esc(i.size)} × ${esc(i.qty)}</li>`).join(''))+(PAGAMENTO_ONLINE&&o.status==='aguardando_pagamento'?'<button type="button" class="button button-blue" id="pay-now">Pagar agora <span>→</span></button><p class="helper">Pix ou cartão em até 12x, na página segura da InfinitePay.</p>':''):'<p class="helper">Nenhum pedido encontrado com esse código e e-mail.</p>';
    $('#pay-now')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Abrindo o pagamento…';
     try{location.assign(await payOrder(o.code,new FormData(form).get('email')));}catch(error){toast(error.message);b.disabled=false;b.innerHTML='Pagar agora <span>→</span>';}});
   }catch(error){out.innerHTML=`<p class="helper">${esc(error.message)}</p>`;}
@@ -1139,12 +1139,18 @@ ${bal?balanceHTML(bal):''}<div class="adm-kpis">${kpiHTML('Entradas hoje',money(
 // Pedidos: filtro por situação, busca, detalhe com a linha do tempo e os botões do próximo passo
 const ORDER_FLOW={aguardando_pagamento:[['pago','Marcar como pago'],['cancelado','Cancelar pedido']],pago:[['em_producao','Começar a produção'],['cancelado','Cancelar pedido']],em_producao:[['enviado','Marcar como enviado']],enviado:[['entregue','Marcar como entregue']],entregue:[],cancelado:[['aguardando_pagamento','Reabrir pedido']]};
 const ORDER_PILL={aguardando_pagamento:'warn',pago:'paid',em_producao:'paid',enviado:'ok',entregue:'ok',cancelado:'off'};
+function payInfoHTML(o){
+ const p=o.pay;
+ if(!p)return o.paid_at?`<div class="adm-od-pay"><h3>Pagamento</h3><p>${esc(o.payment)}${o.installments>1?` em ${esc(o.installments)}x`:''} · marcado como pago em ${esc(new Date(o.paid_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</p></div>`:'';
+ const como=p.method==='Pix'?'Pix':`Cartão de crédito · ${p.installments>1?`${esc(p.installments)}x de ${money(Math.ceil(p.paid_cents/p.installments))}`:'à vista'}`;
+ return `<div class="adm-od-pay"><h3>Pagamento</h3><dl class="adm-od-sum"><div><dt>Situação</dt><dd>Pago ✓</dd></div><div><dt>Forma</dt><dd>${como}</dd></div><div><dt>Valor pago</dt><dd>${money(p.paid_cents)}</dd></div><div><dt>Quando</dt><dd>${esc(new Date(p.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</dd></div><div><dt>Onde</dt><dd>InfinitePay</dd></div></dl>${p.receipt_url&&/^https:\/\//.test(p.receipt_url)?`<p><a class="adm-link" href="${esc(p.receipt_url)}" target="_blank" rel="noopener">Ver comprovante ↗</a></p>`:''}</div>`;
+}
 function orderDetailHTML(o){
  const acts=(ORDER_FLOW[o.status]||[]).map(([to,l])=>`<button type="button" class="button ${to==='cancelado'?'me-ghost ad-danger':'button-blue'}" data-to="${to}">${l}</button>`).join('');
  return `<div class="adm-od"><div><h3>Peças</h3><ul class="adm-od-items">${o.items.map(i=>`<li><span>${i.qty}× ${esc(i.name)}<small>${esc(i.size)}${i.color?` · ${esc(i.color)}`:''}${i.kind!=='catalog'?' · personalizada':''}</small></span><b>${money(i.unit_price_cents*i.qty)}</b></li>`).join('')}</ul>
 <dl class="adm-od-sum"><div><dt>Subtotal</dt><dd>${money(o.subtotal_cents)}</dd></div>${o.discount_cents?`<div><dt>Descontos${o.coupon_code?` (${esc(o.coupon_code)})`:''}</dt><dd>− ${money(o.discount_cents)}</dd></div>`:''}<div><dt>Entrega ${o.shipping==='express'?'expressa':'padrão'}</dt><dd>${money(o.delivery_cents)}</dd></div><div class="tot"><dt>Total</dt><dd>${money(o.total_cents)}</dd></div></dl></div>
-<div><h3>Entrega</h3><p class="adm-od-addr">${esc(o.customer_name)}<br>${esc(o.address)}<br>${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''} · CEP ${esc(o.cep)}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></p>
-<h3>Linha do tempo</h3><ol class="adm-tl">${o.events.map(e=>`<li><b>${esc(STATUS_LABEL[e.to]||e.type)}</b><small>${esc(new Date(e.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${e.source==='painel'?' · pelo painel':''}</small></li>`).join('')}</ol>
+<div>${payInfoHTML(o)}<h3>Entrega</h3><p class="adm-od-addr">${esc(o.customer_name)}<br>${esc(o.address)}<br>${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''} · CEP ${esc(o.cep)}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></p>
+<h3>Linha do tempo</h3><ol class="adm-tl">${o.events.map(e=>`<li><b>${esc(STATUS_LABEL[e.to]||(e.type==='payment_approved'?'Pagamento aprovado':e.type))}</b><small>${esc(new Date(e.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${e.source==='painel'?' · pelo painel':e.source==='infinitepay'?' · pela InfinitePay':''}</small></li>`).join('')}</ol>
 ${acts?`<div class="adm-acts">${acts}</div>`:''}</div></div>`;
 }
 function orderRowHTML(o){
@@ -1748,7 +1754,7 @@ if(document.modelContext?.registerTool){
  const code=esc(info.order_nsu),recibo=/^https:\/\/[^/]*infinitepay\.io\//.test(receipt)?`<p><a class="button button-blue" href="${esc(receipt)}" target="_blank" rel="noopener">Ver o comprovante <span>↗</span></a></p>`:'';
  if(!info.order_nsu||!info.transaction_nsu||!info.slug){showInfo('Pagamento não concluído',`<p>O pagamento${code?` do pedido <span class="order-id">${code}</span>`:''} não foi concluído. Se quiser tentar de novo, abra “Meus pedidos”, no rodapé, e use Consultar status › Pagar agora.</p>`);return;}
  showInfo('Conferindo o pagamento…','<p>Só um instante.</p>');
- let r=null;try{r=await checkPayment(info);}catch{}
- if(r?.paid)showInfo('Pagamento confirmado',`<p>Recebemos o pagamento do pedido <span class="order-id">${code}</span>${r.amount?`, de ${money(r.amount)}`:''}. Obrigado!</p><p>A equipe confere o pagamento e o pedido entra em produção. Você acompanha o status em “Meus pedidos”, com o código e o e-mail da compra.</p>${recibo}`);
+ let r=null;try{r=await checkPayment({...info,receipt_url:receipt});}catch{}
+ if(r?.paid)showInfo('Pagamento confirmado',`<p>Recebemos o pagamento do pedido <span class="order-id">${code}</span>${r.amount?`, de ${money(r.amount)}`:''}. Obrigado!</p><p>${r.capture_method==='pix'?'Pago no Pix':r.capture_method?`Pago no cartão${r.installments>1?` em ${r.installments}x`:' à vista'}`:''}${r.capture_method?'. ':''}O pedido já está como pago e vai para a produção. Você acompanha o status em “Meus pedidos”, com o código e o e-mail da compra.</p>${recibo}`);
  else showInfo(r?'Pagamento em análise':'Não deu para conferir agora',`<p>${r?'A InfinitePay ainda não confirmou o pagamento':'Não conseguimos falar com a InfinitePay agora'} do pedido <span class="order-id">${code}</span>. Se você já pagou, não pague de novo: a confirmação pode levar alguns minutos e a equipe confere todos os pedidos.</p>${recibo}`);
 })();

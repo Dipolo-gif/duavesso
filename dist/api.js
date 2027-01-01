@@ -327,4 +327,4 @@ export async function payOrder(code,email){
  return out.url;
 }
 // Confere na InfinitePay o pagamento de quem acabou de voltar para a loja.
-export const checkPayment=({order_nsu,transaction_nsu,slug})=>pagamentoAPI({check:{order_nsu,transaction_nsu,slug}});
+export const checkPayment=({order_nsu,transaction_nsu,slug,receipt_url=''})=>pagamentoAPI({check:{order_nsu,transaction_nsu,slug,receipt_url}});

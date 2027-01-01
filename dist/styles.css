@@ -724,6 +724,7 @@ input[type=range]:disabled{opacity:.4}
 .adm-od-sum div{display:flex;justify-content:space-between;gap:12px}
 .adm-od-sum dd{margin:0}
 .adm-od-sum .tot{font-weight:700;font-size:14px}
+.adm-od-pay{margin-bottom:16px}.adm-od-pay p{margin:8px 0 0;font-size:13px}
 .adm-od-addr{font-size:13px;line-height:1.6;margin-bottom:14px}
 .adm-od-addr a{text-decoration:underline}
 .adm-tl{list-style:none;padding:0 0 0 16px;margin:0 0 14px;border-left:2px solid var(--line);display:grid;gap:9px}
