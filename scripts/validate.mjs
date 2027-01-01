@@ -30,7 +30,7 @@ const ld=html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);as
 const graph=JSON.parse(ld[1])['@graph'];assert(graph.some(n=>n['@type']==='OnlineStore')&&graph.some(n=>n['@type']==='ItemList'),'JSON-LD must describe the store and the catalog');
 for(const url of JSON.stringify(graph).match(/https:\/\/[^"]+/g)){if(!url.startsWith(SITE))continue;await exists(url.slice(SITE.length));}
 for(const tag of ['rel="canonical"','property="og:image"','name="twitter:card"'])assert(html.includes(tag),`Missing ${tag}`);
-for(const m of html.matchAll(/(?:href|content)="(https:\/\/loja-duavesso\.vercel\.app\/[^"#]+)"/g))await exists(m[1].slice(SITE.length));
+for(const m of html.matchAll(/(?:href|content)="(https:\/\/duavesso\.co\/[^"#]+)"/g))await exists(m[1].slice(SITE.length));
 // Páginas geradas (npm run pages): atualizadas, com título único, canonical igual ao endereço e link interno na loja.
 const {buildPages}=await import('./build-pages.mjs');
 const lf=s=>s.replace(/\r\n/g,'\n'); // o git no Windows pode trocar as quebras de linha da cópia local
