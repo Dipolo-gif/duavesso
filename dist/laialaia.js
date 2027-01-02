@@ -8,12 +8,12 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PIECES = {
-  'laialaia-line': { label: 'Marble Line', price: 12990, note: 'oversized · 220 g · 100% algodão', colors: ['petroleo'] },
+  'laialaia-line': { label: 'Marble Line', price: 12990, note: 'oversized · 220 g · 100% algodão', colors: ['petroleo', 'fogo'] },
   'laialaia-heavy': { label: 'Marble Heavy', price: 9990, note: 'oversized · 220 g · 100% algodão', colors: ['azul-claro', 'preto', 'marrom'] },
 };
 // Cores (a primeira é o azul claro marmorizado). photos: as fotos de cada cor, na ordem da galeria.
 const FOTOS = ['Costas', 'Frente', 'Costas', 'Frente', 'Lado', 'Lado'].map((alt, i) => ({ n: i + 1, alt }));
-const COLORS = { 'azul-claro': ['Azul claro', '#79b4e3', FOTOS], preto: ['Preta', '#3a3a3c', FOTOS], marrom: ['Marrom', '#6e4a38', FOTOS], petroleo: ['Petróleo', '#1f4a6e', FOTOS] };
+const COLORS = { 'azul-claro': ['Azul claro', '#79b4e3', FOTOS], preto: ['Preta', '#3a3a3c', FOTOS], marrom: ['Marrom', '#6e4a38', FOTOS], petroleo: ['Petróleo', '#1f4a6e', FOTOS], fogo: ['Fogo', '#7a1f33', FOTOS] };
 const SIZES = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
 const ARTS = { evento: 'Arte Laia Laia', minha: 'Minha imagem', ambas: 'Laia Laia + minha imagem' };
 const PLACES = { frente: 'Frente', costas: 'Costas', ambos: 'Frente e costas' };
