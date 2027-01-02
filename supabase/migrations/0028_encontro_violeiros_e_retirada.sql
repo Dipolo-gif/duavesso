@@ -4,7 +4,7 @@
 --      'retirada' → "Retirar no local · A Costa Store" (só peças da A Costa)
 --      'evento'   → "Receber no Encontro de Violeiros de Fortaleza" (só a coleção do Encontro)
 --    Nelas não há endereço: CEP, cidade e endereço ficam vazios e o WhatsApp é obrigatório.
--- 2) Coleção Laia Laia do Encontro: Marble Line (R$ 129,90) e Marble Heavy (R$ 99,90), em azul claro marmorizado.
+-- 2) Coleção Laia Laia do Encontro: Marble Line (R$ 129,90) e Marble Heavy (R$ 99,90), em azul claro e preta, marmorizadas.
 --    Cada peça guarda a arte escolhida e o lugar; o pedido guarda o texto e até 4 imagens.
 -- 3) As imagens sobem para o bucket privado "designs" (agora aceita PNG); o admin pode abrir.
 -- Pode ser aplicada de novo: não mexe no preço das peças se elas já existirem.
@@ -41,10 +41,11 @@ on conflict (id) do update set
   description = excluded.description, print = excluded.print, fabric = excluded.fabric, finish = excluded.finish,
   fit = excluded.fit, care = excluded.care, active = true;
 
--- Primeira cor: azul claro marmorizado (as próximas entram aqui)
-update public.product_variants set active = false where product_id like 'laialaia-%' and base <> 'azul-claro';
+-- Cores: azul claro e preta, as duas marmorizadas (as próximas entram aqui)
+update public.product_variants set active = false where product_id like 'laialaia-%' and base not in ('azul-claro', 'preto');
 insert into public.product_variants (product_id, base, color, active) values
-  ('laialaia-line', 'azul-claro', 'Azul claro', true), ('laialaia-heavy', 'azul-claro', 'Azul claro', true)
+  ('laialaia-line', 'azul-claro', 'Azul claro', true), ('laialaia-heavy', 'azul-claro', 'Azul claro', true),
+  ('laialaia-line', 'preto', 'Preta', true), ('laialaia-heavy', 'preto', 'Preta', true)
 on conflict (product_id, base) do update set color = excluded.color, active = true;
 
 -- 3) Imagens do pedido no bucket "designs" -------------------------------------------------------

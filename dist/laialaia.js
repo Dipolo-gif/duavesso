@@ -12,8 +12,8 @@ const PIECES = {
   'laialaia-heavy': { label: 'Marble Heavy', price: 9990, note: 'oversized · 220 g · 100% algodão' },
 };
 // Cores (a primeira é o azul claro marmorizado). photos: as fotos de cada cor, na ordem da galeria.
-const AZUL_FOTOS = ['Costas', 'Frente', 'Costas', 'Frente', 'Lado', 'Lado'].map((alt, i) => ({ n: i + 1, alt }));
-const COLORS = { 'azul-claro': ['Azul claro', '#79b4e3', AZUL_FOTOS] };
+const FOTOS = ['Costas', 'Frente', 'Costas', 'Frente', 'Lado', 'Lado'].map((alt, i) => ({ n: i + 1, alt }));
+const COLORS = { 'azul-claro': ['Azul claro', '#79b4e3', FOTOS], preto: ['Preta', '#3a3a3c', FOTOS] };
 const SIZES = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
 const ARTS = { evento: 'Arte Laia Laia', minha: 'Minha imagem', ambas: 'Laia Laia + minha imagem' };
 const PLACES = { frente: 'Frente', costas: 'Costas', ambos: 'Frente e costas' };
@@ -37,7 +37,7 @@ function paintOptions() {
   paintStage();
 }
 
-const photoPic = (n, alt, eager) => `<picture><source type="image/webp" srcset="assets/laialaia-azul-${n}-600.webp 600w, assets/laialaia-azul-${n}-1000.webp 1000w" sizes="(max-width:860px) 92vw, 520px"><img src="assets/laialaia-azul-${n}-1000.jpg" alt="${esc(alt)}" width="1000" height="1249"${eager ? '' : ' loading="lazy"'}></picture>`;
+const photoPic = (c, n, alt) => `<picture><source type="image/webp" srcset="assets/laialaia-${c}-${n}-600.webp 600w, assets/laialaia-${c}-${n}-1000.webp 1000w" sizes="(max-width:860px) 92vw, 520px"><img src="assets/laialaia-${c}-${n}-1000.jpg" alt="${esc(alt)}" width="1000" height="1249"></picture>`;
 function paintStage() {
   const p = PIECES[state.piece], [cname, hex, photos] = COLORS[state.color];
   $('#places-wrap').hidden = state.art === 'evento';
@@ -46,8 +46,8 @@ function paintStage() {
   if (photos) {
     shot = Math.min(shot, photos.length - 1);
     const stage = $('#stage'); stage.className = 'stage photo';
-    stage.innerHTML = photoPic(photos[shot].n, `${p.label} ${cname}, ${photos[shot].alt.toLowerCase()}`, true);
-    $('#gal').innerHTML = photos.map((f, i) => `<li><button type="button" data-shot="${i}" aria-label="Foto ${i + 1}: ${esc(f.alt)}"${i === shot ? ' aria-current="true"' : ''}><img src="assets/laialaia-azul-${f.n}-600.webp" alt="" width="600" height="750" loading="lazy"></button></li>`).join('');
+    stage.innerHTML = photoPic(state.color, photos[shot].n, `${p.label} ${cname}, ${photos[shot].alt.toLowerCase()}`);
+    $('#gal').innerHTML = photos.map((f, i) => `<li><button type="button" data-shot="${i}" aria-label="Foto ${i + 1}: ${esc(f.alt)}"${i === shot ? ' aria-current="true"' : ''}><img src="assets/laialaia-${state.color}-${f.n}-600.webp" alt="" width="600" height="750" loading="lazy"></button></li>`).join('');
     return;
   }
   $('#stage').className = 'stage'; $('#gal').innerHTML = '';
