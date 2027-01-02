@@ -1229,7 +1229,7 @@ function orderCustomHTML(o){
 }
 function orderDetailHTML(o){
  const acts=(ORDER_FLOW[o.status]||[]).map(([to,l])=>`<button type="button" class="button ${to==='cancelado'?'me-ghost ad-danger':'button-blue'}" data-to="${to}">${l}</button>`).join('');
- return `<div class="adm-od"><div><h3>Peças</h3><ul class="adm-od-items">${o.items.map(i=>`<li><span>${i.qty}× ${esc(i.name)}<small>${esc(i.size)}${i.color?` · ${esc(i.color)}`:''}${i.kind!=='catalog'?' · personalizada':''}${i.design?.arte?` · ${esc(EVENT_ART[i.design.arte]||'')} · ${esc(EVENT_PLACE[i.design.lugar]||'')}`:''}</small></span><b>${money(i.unit_price_cents*i.qty)}</b></li>`).join('')}</ul>
+ return `<div class="adm-od"><div><h3>Saiu de</h3>${originHTML(o)}<h3>Peças</h3><ul class="adm-od-items">${o.items.map(i=>`<li><span>${i.qty}× ${esc(i.name)}<small>${esc(i.size)}${i.color?` · ${esc(i.color)}`:''}${i.kind!=='catalog'?' · personalizada':''}${i.design?.arte?` · ${esc(EVENT_ART[i.design.arte]||'')} · ${esc(EVENT_PLACE[i.design.lugar]||'')}`:''}</small></span><b>${money(i.unit_price_cents*i.qty)}</b></li>`).join('')}</ul>
 <dl class="adm-od-sum"><div><dt>Subtotal</dt><dd>${money(o.subtotal_cents)}</dd></div>${o.discount_cents?`<div><dt>Descontos${o.coupon_code?` (${esc(o.coupon_code)})`:''}</dt><dd>− ${money(o.discount_cents)}</dd></div>`:''}<div><dt>Entrega · ${esc(o.shipping_label||(o.shipping==='express'?'expressa':'padrão'))}</dt><dd>${o.delivery_cents?money(o.delivery_cents):'Grátis'}</dd></div><div class="tot"><dt>Total</dt><dd>${money(o.total_cents)}</dd></div></dl></div>
 <div>${payInfoHTML(o)}<h3>${o.address?'Entrega':'Cliente'}</h3><p class="adm-od-addr">${esc(o.customer_name)}${o.address?`<br>${esc(o.address)}<br>${o.district?`${esc(o.district)} · `:''}${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''} · CEP ${esc(o.cep)}`:''}${o.cpf||o.phone?`<br>${o.cpf?`CPF ${esc(maskCPF(o.cpf))}`:''}${o.cpf&&o.phone?' · ':''}${o.phone?`<a href="https://wa.me/55${esc(o.phone)}" target="_blank" rel="noopener">${esc(maskPhone(o.phone))} · WhatsApp ↗</a>`:''}`:''}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></p>
 ${orderCustomHTML(o)}
@@ -1237,9 +1237,18 @@ ${labelHTML(o)}
 <h3>Linha do tempo</h3><ol class="adm-tl">${o.events.map(e=>`<li><b>${esc(STATUS_LABEL[e.to]||(e.type==='payment_approved'?'Pagamento aprovado':e.type))}</b><small>${esc(new Date(e.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${e.source==='painel'?' · pelo painel':e.source==='infinitepay'?' · pela InfinitePay':''}</small></li>`).join('')}</ol>
 ${acts?`<div class="adm-acts">${acts}</div>`:''}</div></div>`;
 }
+// De qual loja saiu o pedido: a marca de cada peça (a página do Encontro, o estúdio ou a própria duavesso)
+function itemOrigin(i){
+ if(i.kind&&i.kind!=='catalog')return 'Estúdio duavesso';
+ if(String(i.product_id||'').startsWith('laialaia-'))return 'Encontro de Violeiros';
+ const p=PRODUCTS.find(x=>x.id===i.product_id),b=p?.brand&&findBrand(p.brand);
+ return b?.name||'duavesso';
+}
+const orderOrigins=o=>[...new Set((o.items||[]).map(itemOrigin))];
+const originHTML=o=>`<span class="adm-origin">${orderOrigins(o).map(n=>`<i>${esc(n)}</i>`).join('')}</span>`;
 function orderRowHTML(o){
  const pieces=o.items.reduce((s,i)=>s+i.qty,0);
- return `<tr class="adm-order" data-code="${esc(o.code)}"><td><button type="button" class="adm-link" data-open aria-expanded="false">${esc(o.code)}</button></td><td>${esc(new Date(o.created_at).toLocaleDateString('pt-BR'))}</td><td>${esc(o.customer_name)}<small>${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''}</small></td><td>${pieces}</td><td><b>${money(o.total_cents)}</b><small>${esc(o.payment)}${o.installments>1?` em ${o.installments}x`:''}</small></td><td><span class="pill ${ORDER_PILL[o.status]||'off'}">${esc(STATUS_LABEL[o.status]||o.status)}</span></td></tr><tr class="adm-detail" data-detail="${esc(o.code)}" hidden><td colspan="6">${orderDetailHTML(o)}</td></tr>`;
+ return `<tr class="adm-order" data-code="${esc(o.code)}"><td><button type="button" class="adm-link" data-open aria-expanded="false">${esc(o.code)}</button>${originHTML(o)}</td><td>${esc(new Date(o.created_at).toLocaleDateString('pt-BR'))}</td><td>${esc(o.customer_name)}<small>${o.city?`${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''}`:esc(o.shipping_label||'')}</small></td><td>${pieces}</td><td><b>${money(o.total_cents)}</b><small>${esc(o.payment)}${o.installments>1?` em ${o.installments}x`:''}</small></td><td><span class="pill ${ORDER_PILL[o.status]||'off'}">${esc(STATUS_LABEL[o.status]||o.status)}</span></td></tr><tr class="adm-detail" data-detail="${esc(o.code)}" hidden><td colspan="6">${orderDetailHTML(o)}</td></tr>`;
 }
 // Quem envia: vai em todas as etiquetas do Melhor Envio (fica só no banco, visível só para admin)
 async function senderForm(form,btn){
