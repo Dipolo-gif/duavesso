@@ -1,5 +1,27 @@
 [
  {
+  "slug": "acosta",
+  "name": "A Costa Store",
+  "tagline": "barbearia · farol · beira-mar",
+  "bio": "A marca de camisetas que nasceu dentro da barbearia: o capricho da cadeira, com alma de porto, farol e beira-mar.",
+  "status": "active",
+  "plan": "free",
+  "theme": {
+   "c1": "#14304f",
+   "c2": "#14304f",
+   "mode": "solid",
+   "angle": 135,
+   "accent": "#f5efe3"
+  },
+  "logo_path": null,
+  "cover_path": null,
+  "links": {},
+  "featured_product_id": null,
+  "featured_badge": "",
+  "featured_until": null,
+  "external_url": null
+ },
+ {
   "slug": "ess",
   "name": "ESS",
   "tagline": "carros esportivos · pista · diversão",
@@ -66,51 +88,5 @@
   "featured_badge": "",
   "featured_until": null,
   "external_url": "https://solfado.com.br"
- },
- {
-  "slug": "estampet",
-  "name": "Estampet",
-  "tagline": "seu pet · sua estampa",
-  "bio": "Estampas exclusivas para quem ama pets: a gente desenha o seu bicho com traço fofo e estampa na camiseta, na hora, em feiras e festivais.",
-  "status": "active",
-  "plan": "free",
-  "theme": {
-   "c1": "#f26a1b",
-   "c2": "#f26a1b",
-   "mode": "solid",
-   "angle": 135,
-   "accent": "#161412"
-  },
-  "logo_path": null,
-  "cover_path": null,
-  "links": {
-   "instagram": "estampet.co"
-  },
-  "featured_product_id": null,
-  "featured_badge": "",
-  "featured_until": null,
-  "external_url": null
- },
- {
-  "slug": "acosta",
-  "name": "A Costa Store",
-  "tagline": "barbearia · farol · beira-mar",
-  "bio": "A marca de camisetas que nasceu dentro da barbearia: o capricho da cadeira, com alma de porto, farol e beira-mar.",
-  "status": "active",
-  "plan": "free",
-  "theme": {
-   "c1": "#14304f",
-   "c2": "#14304f",
-   "mode": "solid",
-   "angle": 135,
-   "accent": "#f5efe3"
-  },
-  "logo_path": null,
-  "cover_path": null,
-  "links": {},
-  "featured_product_id": null,
-  "featured_badge": "",
-  "featured_until": null,
-  "external_url": null
  }
 ]
