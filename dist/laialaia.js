@@ -8,17 +8,17 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PIECES = {
-  'laialaia-line': { label: 'Marble Line', price: 12990, note: 'oversized marmorizada' },
-  'laialaia-heavy': { label: 'Marble Heavy', price: 9990, note: 'oversized · 220 g · 100% algodão' },
+  'laialaia-line': { label: 'Marble Line', price: 12990, note: 'oversized · 220 g · 100% algodão', colors: ['petroleo'] },
+  'laialaia-heavy': { label: 'Marble Heavy', price: 9990, note: 'oversized · 220 g · 100% algodão', colors: ['azul-claro', 'preto', 'marrom'] },
 };
 // Cores (a primeira é o azul claro marmorizado). photos: as fotos de cada cor, na ordem da galeria.
 const FOTOS = ['Costas', 'Frente', 'Costas', 'Frente', 'Lado', 'Lado'].map((alt, i) => ({ n: i + 1, alt }));
-const COLORS = { 'azul-claro': ['Azul claro', '#79b4e3', FOTOS], preto: ['Preta', '#3a3a3c', FOTOS], marrom: ['Marrom', '#6e4a38', FOTOS] };
+const COLORS = { 'azul-claro': ['Azul claro', '#79b4e3', FOTOS], preto: ['Preta', '#3a3a3c', FOTOS], marrom: ['Marrom', '#6e4a38', FOTOS], petroleo: ['Petróleo', '#1f4a6e', FOTOS] };
 const SIZES = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
 const ARTS = { evento: 'Arte Laia Laia', minha: 'Minha imagem', ambas: 'Laia Laia + minha imagem' };
 const PLACES = { frente: 'Frente', costas: 'Costas', ambos: 'Frente e costas' };
 
-const state = { piece: 'laialaia-line', color: 'azul-claro', size: 'M', art: 'evento', place: 'costas' };
+const state = { piece: 'laialaia-line', color: 'petroleo', size: 'M', art: 'evento', place: 'costas' };
 let shot = 0;
 let items = [];
 let images = []; // {blob, type, ext, url}
@@ -29,8 +29,10 @@ const radio = (name, value, html, checked) =>
 function paintOptions() {
   $('#pieces').innerHTML = Object.entries(PIECES).map(([k, v]) =>
     radio('piece', k, `${v.label}<small>${money(v.price)}</small><small class="note">${v.note}</small>`, k === state.piece)).join('');
-  $('#colors').innerHTML = Object.entries(COLORS).map(([k, [n, hex]]) =>
-    radio('color', k, `<i style="background:${hex}"></i>${n}`, k === state.color)).join('');
+  const cs = PIECES[state.piece].colors;
+  if (!cs.includes(state.color)) state.color = cs[0];
+  $('#colors').innerHTML = cs.map(k => { const [n, hex] = COLORS[k];
+    return radio('color', k, `<i style="background:${hex}"></i>${n}`, k === state.color); }).join('');
   $('#sizes').innerHTML = SIZES.map(s => radio('size', s, s, s === state.size)).join('');
   $('#arts').innerHTML = Object.entries(ARTS).map(([k, v]) => radio('art', k, v, k === state.art)).join('');
   $('#places').innerHTML = Object.entries(PLACES).map(([k, v]) => radio('place', k, v, k === state.place)).join('');
@@ -71,7 +73,7 @@ $('#gal').addEventListener('click', e => { const b = e.target.closest('[data-sho
 
 $('#builder').addEventListener('change', e => {
   const t = e.target;
-  if (t.name && t.name in state) { state[t.name] = t.value; paintStage(); }
+  if (t.name && t.name in state) { state[t.name] = t.value; if (t.name === 'piece') paintOptions(); else paintStage(); }
 });
 $('#builder').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b) return;

@@ -4,7 +4,7 @@
 --      'retirada' → "Retirar no local · A Costa Store" (só peças da A Costa)
 --      'evento'   → "Receber no Encontro de Violeiros de Fortaleza" (só a coleção do Encontro)
 --    Nelas não há endereço: CEP, cidade e endereço ficam vazios e o WhatsApp é obrigatório.
--- 2) Coleção Laia Laia do Encontro: Marble Line (R$ 129,90) e Marble Heavy (R$ 99,90), em azul claro, preta e marrom, marmorizadas.
+-- 2) Coleção Laia Laia do Encontro: Marble Line (R$ 129,90, petróleo) e Marble Heavy (R$ 99,90, azul claro, preta e marrom).
 --    Cada peça guarda a arte escolhida e o lugar; o pedido guarda o texto e até 4 imagens.
 -- 3) As imagens sobem para o bucket privado "designs" (agora aceita PNG); o admin pode abrir.
 -- Pode ser aplicada de novo: não mexe no preço das peças se elas já existirem.
@@ -28,10 +28,10 @@ alter table public.orders add column if not exists attachments jsonb
 -- 2) Coleção do Encontro de Violeiros ------------------------------------------------------------
 insert into public.products (id, name, category, color, base, price_cents, compare_at_cents, tag, graphic, graphic_class,
                              description, print, fabric, finish, fit, care, sort_order, active, brand_slug) values
-  ('laialaia-line', 'Marble Line · Laia Laia', 'graphic', 'Azul claro', 'azul-claro', 12990, null, 'ENCONTRO DE VIOLEIROS', '', '',
+  ('laialaia-line', 'Marble Line · Laia Laia', 'graphic', 'Petróleo', 'petroleo', 12990, null, 'ENCONTRO DE VIOLEIROS', '', '',
    'Coleção Laia Laia do Encontro de Violeiros em Fortaleza: o violão no peito e o quadrinho Laia Laia nas costas, ou a sua arte.',
-   'DTF têxtil aplicado com prensa térmica', 'Malha de algodão com lavagem marmorizada', 'Lavagem marmorizada: cada peça sai única',
-   'Oversized', 'Lavar do avesso, em água fria. Secar à sombra.', 90, true, null),
+   'DTF têxtil aplicado com prensa térmica', '100% algodão, malha fio 20.1 penteado, 220 g', 'Lavagem marmorizada Frost e pré-lavada: não encolhe',
+   'Oversized, com caimento amplo', 'Lavar do avesso, em água fria. Secar à sombra.', 90, true, null),
   ('laialaia-heavy', 'Marble Heavy · Laia Laia', 'graphic', 'Azul claro', 'azul-claro', 9990, null, 'ENCONTRO DE VIOLEIROS', '', '',
    'Coleção Laia Laia do Encontro de Violeiros em Fortaleza: o violão no peito e o quadrinho Laia Laia nas costas, ou a sua arte.',
    'DTF têxtil aplicado com prensa térmica', '100% algodão, malha fio 20.1 penteado, 220 g', 'Lavagem marmorizada e pré-lavada: não encolhe',
@@ -41,12 +41,14 @@ on conflict (id) do update set
   description = excluded.description, print = excluded.print, fabric = excluded.fabric, finish = excluded.finish,
   fit = excluded.fit, care = excluded.care, active = true;
 
--- Cores: azul claro, preta e marrom, todas marmorizadas (as próximas entram aqui)
-update public.product_variants set active = false where product_id like 'laialaia-%' and base not in ('azul-claro', 'preto', 'marrom');
+-- Cores, todas marmorizadas: Marble Line em petróleo; Marble Heavy em azul claro, preta e marrom
+update public.product_variants set active = false
+where (product_id = 'laialaia-line' and base <> 'petroleo')
+   or (product_id = 'laialaia-heavy' and base not in ('azul-claro', 'preto', 'marrom'));
 insert into public.product_variants (product_id, base, color, active) values
-  ('laialaia-line', 'azul-claro', 'Azul claro', true), ('laialaia-heavy', 'azul-claro', 'Azul claro', true),
-  ('laialaia-line', 'preto', 'Preta', true), ('laialaia-heavy', 'preto', 'Preta', true),
-  ('laialaia-line', 'marrom', 'Marrom', true), ('laialaia-heavy', 'marrom', 'Marrom', true)
+  ('laialaia-line', 'petroleo', 'Petróleo', true),
+  ('laialaia-heavy', 'azul-claro', 'Azul claro', true), ('laialaia-heavy', 'preto', 'Preta', true),
+  ('laialaia-heavy', 'marrom', 'Marrom', true)
 on conflict (product_id, base) do update set color = excluded.color, active = true;
 
 -- 3) Imagens do pedido no bucket "designs" -------------------------------------------------------
