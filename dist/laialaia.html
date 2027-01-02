@@ -56,13 +56,14 @@
     <header class="sec-head">
       <p class="eyebrow">Para os selecionados</p>
       <h2 id="col-t">Monte a sua peça do encontro</h2>
-      <p>Escolha a peça, a cor, o tamanho e a estampa. Pode mandar a sua própria arte ou foto e contar tudo o que imagina. A peça é entregue a você no próprio encontro.</p>
+      <p>A coleção Laia Laia: o violão no peito e o quadrinho nas costas, em camiseta oversized marmorizada. Se quiser, mande a sua imagem para ir junto. A peça é entregue a você no próprio encontro.</p>
     </header>
 
     <form class="builder" id="builder" novalidate>
-      <div class="b-preview" aria-hidden="true">
+      <div class="b-preview">
         <div class="stage" id="stage"></div>
-        <p class="stage-cap" id="stage-cap">Marble Line · Preta</p>
+        <ul class="gal" id="gal" aria-label="Mais fotos"></ul>
+        <p class="stage-cap" id="stage-cap">Marble Line · Azul claro</p>
       </div>
 
       <div class="b-steps">
@@ -84,7 +85,7 @@
         <fieldset class="step">
           <legend><i>IV</i>A estampa</legend>
           <div class="chips" id="arts"></div>
-          <div class="chips chips-sm" id="places"></div>
+          <div id="places-wrap" hidden><p class="sub">Onde vai a sua imagem</p><div class="chips chips-sm" id="places"></div></div>
         </fieldset>
 
         <div class="step step-qty">

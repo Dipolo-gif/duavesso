@@ -8,15 +8,18 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PIECES = {
-  'laialaia-line': { label: 'Marble Line', price: 12990 },
-  'laialaia-heavy': { label: 'Marble Heavy', price: 9990 },
+  'laialaia-line': { label: 'Marble Line', price: 12990, note: 'oversized marmorizada' },
+  'laialaia-heavy': { label: 'Marble Heavy', price: 9990, note: 'oversized · 220 g · 100% algodão' },
 };
-const COLORS = { black: ['Preta', '#1b1b1d'], white: ['Off white', '#ece4d2'], gray: ['Cinza', '#8d8f93'] };
-const SIZES = ['P', 'M', 'G', 'GG', 'XG'];
-const ARTS = { evento: 'Arte do encontro', minha: 'Minha imagem', ambas: 'Arte do encontro + minha imagem' };
+// Cores (a primeira é o azul claro marmorizado). photos: as fotos de cada cor, na ordem da galeria.
+const AZUL_FOTOS = ['Costas', 'Frente', 'Costas', 'Frente', 'Lado', 'Lado'].map((alt, i) => ({ n: i + 1, alt }));
+const COLORS = { 'azul-claro': ['Azul claro', '#79b4e3', AZUL_FOTOS] };
+const SIZES = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
+const ARTS = { evento: 'Arte Laia Laia', minha: 'Minha imagem', ambas: 'Laia Laia + minha imagem' };
 const PLACES = { frente: 'Frente', costas: 'Costas', ambos: 'Frente e costas' };
 
-const state = { piece: 'laialaia-line', color: 'black', size: 'M', art: 'evento', place: 'costas' };
+const state = { piece: 'laialaia-line', color: 'azul-claro', size: 'M', art: 'evento', place: 'costas' };
+let shot = 0;
 let items = [];
 let images = []; // {blob, type, ext, url}
 
@@ -25,7 +28,7 @@ const radio = (name, value, html, checked) =>
 
 function paintOptions() {
   $('#pieces').innerHTML = Object.entries(PIECES).map(([k, v]) =>
-    radio('piece', k, `${v.label}<small>${money(v.price)}</small>`, k === state.piece)).join('');
+    radio('piece', k, `${v.label}<small>${money(v.price)}</small><small class="note">${v.note}</small>`, k === state.piece)).join('');
   $('#colors').innerHTML = Object.entries(COLORS).map(([k, [n, hex]]) =>
     radio('color', k, `<i style="background:${hex}"></i>${n}`, k === state.color)).join('');
   $('#sizes').innerHTML = SIZES.map(s => radio('size', s, s, s === state.size)).join('');
@@ -34,9 +37,21 @@ function paintOptions() {
   paintStage();
 }
 
+const photoPic = (n, alt, eager) => `<picture><source type="image/webp" srcset="assets/laialaia-azul-${n}-600.webp 600w, assets/laialaia-azul-${n}-1000.webp 1000w" sizes="(max-width:860px) 92vw, 520px"><img src="assets/laialaia-azul-${n}-1000.jpg" alt="${esc(alt)}" width="1000" height="1249"${eager ? '' : ' loading="lazy"'}></picture>`;
 function paintStage() {
-  const p = PIECES[state.piece], [cname, hex] = COLORS[state.color];
-  const ink = state.color === 'black' ? '#e2c892' : '#1d2f4d';
+  const p = PIECES[state.piece], [cname, hex, photos] = COLORS[state.color];
+  $('#places-wrap').hidden = state.art === 'evento';
+  const side = state.art === 'evento' ? ' · violão no peito, quadrinho nas costas' : state.place === 'costas' ? ' · sua imagem nas costas' : state.place === 'ambos' ? ' · sua imagem na frente e nas costas' : ' · sua imagem na frente';
+  $('#stage-cap').textContent = `${p.label} · ${cname}${side}`;
+  if (photos) {
+    shot = Math.min(shot, photos.length - 1);
+    const stage = $('#stage'); stage.className = 'stage photo';
+    stage.innerHTML = photoPic(photos[shot].n, `${p.label} ${cname}, ${photos[shot].alt.toLowerCase()}`, true);
+    $('#gal').innerHTML = photos.map((f, i) => `<li><button type="button" data-shot="${i}" aria-label="Foto ${i + 1}: ${esc(f.alt)}"${i === shot ? ' aria-current="true"' : ''}><img src="assets/laialaia-azul-${f.n}-600.webp" alt="" width="600" height="750" loading="lazy"></button></li>`).join('');
+    return;
+  }
+  $('#stage').className = 'stage'; $('#gal').innerHTML = '';
+  const ink = '#1d2f4d';
   const mine = images[0]?.url, showEvent = state.art !== 'minha', showMine = state.art !== 'evento', cy = 150;
   let art = '';
   const ys = showMine ? [cy - 40, cy - 23, cy - 10] : [cy - 10, cy + 8, cy + 28];
@@ -50,10 +65,9 @@ function paintStage() {
        <text x="150" y="${cy + (showEvent ? 43 : -1)}" fill="${ink}" font-size="9" text-anchor="middle" font-family="Jost,Arial" opacity=".8">sua imagem</text>`;
   const shape = `<path d="M96 46 L60 58 L18 98 L44 132 L70 116 L70 266 L230 266 L230 116 L256 132 L282 98 L240 58 L204 46 C196 64 176 74 150 74 C124 74 104 64 96 46Z" fill="${hex}" stroke="#00000040" stroke-width="1.5"/>
        <path d="M96 46 C104 64 124 74 150 74 C176 74 196 64 204 46" fill="none" stroke="#00000033" stroke-width="3"/>`;
-  const side = state.place === 'costas' ? ' · costas' : state.place === 'ambos' ? ' · frente e costas' : '';
   $('#stage').innerHTML = `<svg viewBox="0 0 300 300" role="img" aria-label="${esc(p.label)} ${esc(cname)}">${shape}${art}</svg>`;
-  $('#stage-cap').textContent = `${p.label} · ${cname}${side}`;
 }
+$('#gal').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (!b) return; shot = Number(b.dataset.shot); paintStage(); });
 
 $('#builder').addEventListener('change', e => {
   const t = e.target;
@@ -67,7 +81,7 @@ $('#builder').addEventListener('click', e => {
 const totalCents = () => items.reduce((s, it) => s + PIECES[it.piece].price * it.qty, 0);
 function paintItems() {
   $('#items').innerHTML = items.length ? items.map((it, i) => {
-    const bits = [COLORS[it.color][0], `tam. ${it.size}`, ARTS[it.art], PLACES[it.place].toLowerCase()];
+    const bits = [COLORS[it.color][0], `tam. ${it.size}`, ARTS[it.art], it.art === 'evento' ? '' : `sua imagem: ${PLACES[it.place].toLowerCase()}`].filter(Boolean);
     return `<li><span><b>${it.qty}× ${esc(PIECES[it.piece].label)}</b><small>${esc(bits.join(' · '))}</small></span><span class="price">${money(PIECES[it.piece].price * it.qty)}</span><button type="button" data-rm="${i}">tirar</button></li>`;
   }).join('') : '<li class="empty">Nenhuma peça ainda. Monte acima e toque em “Adicionar ao pedido”.</li>';
   paintTotals();
@@ -84,8 +98,9 @@ function paintTotals() {
 $('#add').addEventListener('click', () => {
   if (items.length >= 20) return;
   const qty = Math.min(10, Math.max(1, parseInt($('#qty').value, 10) || 1));
-  const same = items.find(it => ['piece', 'color', 'size', 'art', 'place'].every(k => it[k] === state[k]));
-  if (same) same.qty = Math.min(10, same.qty + qty); else items.push({ ...state, qty });
+  const pick = { ...state, place: state.art === 'evento' ? 'ambos' : state.place };
+  const same = items.find(it => ['piece', 'color', 'size', 'art', 'place'].every(k => it[k] === pick[k]));
+  if (same) same.qty = Math.min(10, same.qty + qty); else items.push({ ...pick, qty });
   paintItems();
   const b = $('#add'); b.textContent = 'Adicionada ✓'; b.classList.add('flash');
   setTimeout(() => { b.textContent = 'Adicionar ao pedido'; b.classList.remove('flash'); }, 1400);
