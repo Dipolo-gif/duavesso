@@ -89,12 +89,14 @@ export function quotedDelivery(quote,id,goods){
  return opt.price_cents===cheapest&&ship!==null&&goods>=ship?0:opt.price_cents;
 }
 // coupon: desconto do cupom já calculado pelo banco (check_coupon) sobre o valor depois da promoção.
+// Entregas sem frete: retirada na A Costa e entrega no Encontro de Violeiros (migração 0028).
+export const LOCAL_SHIPPING=['retirada','evento'];
 export function totals(items,shipping='standard',{coupon=0,quote=null}={}){
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.qty,0),count=items.reduce((sum,item)=>sum+item.qty,0);
  const gift=promoMin('cheapest_free'),promo=items.length&&gift!==null&&subtotal>=gift?Math.min(...items.map(i=>i.price)):0;
  const couponOff=Math.min(Math.max(0,coupon|0),subtotal-promo),goods=subtotal-promo-couponOff,ship=freeShippingMin();
  const me=/^me:[0-9]+$/.test(shipping||'')?quotedDelivery(quote,shipping.slice(3),goods):null;
- const delivery=!items.length?0:me!==null?me:/^me:/.test(shipping||'')?0:(shipping==='express'?2490:ship!==null&&goods>=ship?0:1490);
+ const delivery=!items.length||LOCAL_SHIPPING.includes(shipping)?0:me!==null?me:/^me:/.test(shipping||'')?0:(shipping==='express'?2490:ship!==null&&goods>=ship?0:1490);
  return {subtotal,promo,coupon:couponOff,discount:promo+couponOff,delivery,total:goods+delivery,count};
 }
 // Quanto falta para cada promoção (para os avisos "faltam R$ X para...").

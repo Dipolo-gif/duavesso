@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bkyzkighkuswsssvicpy.supabase.co; connect-src 'self' https://bkyzkighkuswsssvicpy.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>Encontro de Violeiros · Coleção especial</title>
@@ -56,13 +56,13 @@
     <header class="sec-head">
       <p class="eyebrow">Para os selecionados</p>
       <h2 id="col-t">Monte a sua peça do encontro</h2>
-      <p>Escolha a peça, a cor e o tamanho. Pode mandar a sua própria arte ou foto e contar tudo o que imagina. A gente prepara e fala com você antes de produzir.</p>
+      <p>Escolha a peça, a cor, o tamanho e a estampa. Pode mandar a sua própria arte ou foto e contar tudo o que imagina. A peça é entregue a você no próprio encontro.</p>
     </header>
 
     <form class="builder" id="builder" novalidate>
       <div class="b-preview" aria-hidden="true">
         <div class="stage" id="stage"></div>
-        <p class="stage-cap" id="stage-cap">Camiseta oversized · Preta</p>
+        <p class="stage-cap" id="stage-cap">Marble Line · Preta</p>
       </div>
 
       <div class="b-steps">
@@ -89,7 +89,7 @@
 
         <div class="step step-qty">
           <label for="qty"><i>V</i>Quantidade</label>
-          <div class="qty"><button type="button" data-q="-1" aria-label="Menos">−</button><input id="qty" type="number" min="1" max="50" value="1" inputmode="numeric"><button type="button" data-q="1" aria-label="Mais">+</button></div>
+          <div class="qty"><button type="button" data-q="-1" aria-label="Menos">−</button><input id="qty" type="number" min="1" max="10" value="1" inputmode="numeric"><button type="button" data-q="1" aria-label="Mais">+</button></div>
         </div>
 
         <button type="button" class="btn btn-line" id="add">Adicionar ao pedido</button>
@@ -100,7 +100,7 @@
   <section class="order wrap" id="pedido" aria-labelledby="ped-t">
     <header class="sec-head">
       <p class="eyebrow">O seu pedido</p>
-      <h2 id="ped-t">Conte como você quer</h2>
+      <h2 id="ped-t">Finalize a sua encomenda</h2>
     </header>
 
     <form id="order" class="order-grid" novalidate>
@@ -119,29 +119,39 @@
       </div>
 
       <div class="o-col">
-        <h3><label for="texto">O pedido, do seu jeito</label></h3>
+        <h3><label for="texto">Conte como você quer</label></h3>
         <textarea id="texto" name="texto" rows="7" maxlength="2000" placeholder="Ex.: quero a foto do meu pai nas costas, o nome dele embaixo e a data do encontro no peito…"></textarea>
         <p class="count"><span id="texto-n">0</span>/2000</p>
 
         <h3>Seus dados</h3>
         <div class="fields">
-          <label>Nome<input name="nome" autocomplete="name" maxlength="80" required></label>
-          <label>WhatsApp<input name="whatsapp" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(85) 9 0000-0000" required></label>
-          <label class="full"><span>E-mail <em>(opcional)</em></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
-          <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+          <label>Nome<input name="nome" autocomplete="name" minlength="3" maxlength="80" required></label>
+          <label>WhatsApp<input name="whatsapp" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="(85) 90000-0000" required></label>
+          <label class="full">E-mail<input name="email" type="email" autocomplete="email" maxlength="120" required placeholder="para o recibo e o acompanhamento"></label>
         </div>
 
-        <p class="o-info">Nada é cobrado agora. A gente confere as imagens, manda o valor e uma prévia pelo WhatsApp e só produz depois do seu ok.</p>
+        <h3>Entrega</h3>
+        <label class="ship"><input type="radio" name="entrega" value="evento" checked disabled><span><b>Receber no Encontro de Violeiros de Fortaleza</b><small>07/02/2027 · a peça fica pronta e é entregue a você no encontro</small></span><em>Grátis</em></label>
+
+        <h3>Pagamento</h3>
+        <div class="pay">
+          <label class="opt"><input type="radio" name="pagamento" value="Pix" checked><span>Pix<small>aprovação na hora</small></span></label>
+          <label class="opt"><input type="radio" name="pagamento" value="Cartão"><span>Cartão de crédito<small id="inst-note">em até 3x sem juros</small></span></label>
+        </div>
+        <label class="inst" id="inst-wrap" hidden>Parcelas<select name="parcelas" id="parcelas"></select></label>
+
+        <dl class="totals" id="totals"></dl>
+        <p class="o-info">Você paga na próxima etapa, na página segura da InfinitePay. Se a sua arte precisar de algum ajuste, a gente fala com você pelo WhatsApp antes de produzir.</p>
         <p class="o-msg" id="o-msg" role="status"></p>
-        <button class="btn" type="submit" id="send">Enviar pedido</button>
+        <button class="btn" type="submit" id="send">Finalizar e pagar</button>
       </div>
     </form>
 
     <div class="done" id="done" hidden>
       <p class="eyebrow">Recebido</p>
-      <h2>Pedido enviado</h2>
-      <p>Obrigado! Seu pedido <b id="done-code"></b> chegou pra gente. Em breve falamos com você pelo WhatsApp.</p>
-      <button class="btn btn-line" type="button" id="again">Fazer outro pedido</button>
+      <h2>Pedido registrado</h2>
+      <p>Seu pedido <b id="done-code"></b> foi registrado, mas o pagamento não abriu agora<span id="done-err"></span>. Guarde o código: dá para pagar depois em duavesso.co, no rodapé, em “Meus pedidos”.</p>
+      <a class="btn btn-line" id="done-pay" href="/">Ir para Meus pedidos</a>
     </div>
   </section>
 </main>

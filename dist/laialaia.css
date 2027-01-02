@@ -33,21 +33,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.05}
 .facts small{font:400 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 
-/* Encontro */
-.event{padding:70px 0;text-align:center;border-block:1px solid #c9a96e22}
-.event h2,.sec-head h2{font-size:clamp(34px,4.4vw,54px)}
-.event-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:50px;align-items:center;margin:46px auto 0;max-width:920px;text-align:left}
-.countdown{display:flex;justify-content:center;gap:12px}
-.countdown div{width:100px;padding:20px 0 14px;text-align:center;border:1px solid var(--line);background:#0a1624aa}
-.countdown b{display:block;font:500 48px/1 var(--serif);color:var(--gold2)}
-.countdown span{font:500 11px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--soft)}
-.ev-list{margin:0}
-.ev-list>div{display:grid;grid-template-columns:140px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid #c9a96e26}
-.ev-list dt{display:flex;align-items:center;gap:10px;font:500 12px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-.ev-list dt svg{width:20px;height:20px}
-.ev-list dd{margin:0;font:500 21px/1.3 var(--serif)}
-.ev-price strong{font-size:30px;color:var(--gold2);font-weight:600}
-.ev-note{margin:30px 0 0;font-size:14px;color:var(--soft)}
+.sec-head h2{font-size:clamp(34px,4.4vw,54px)}
 
 /* Coleção */
 .collection,.order{padding:90px 0}
@@ -61,7 +47,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.05}
 .step{border:0;padding:0 0 26px;margin:0 0 26px;border-bottom:1px solid #c9a96e22}
 .step legend,.step-qty label{display:flex;align-items:center;gap:12px;font:500 26px/1 var(--serif);padding:0;margin-bottom:16px}
 .step i,.step-qty i{font:italic 500 18px/1 var(--serif);color:var(--gold);width:22px}
-.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pieces{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pieces .opt span{font:500 22px/1.2 var(--serif);padding:16px 12px}
+.pieces .opt span small{font:500 16px/1 var(--sans);color:var(--gold2);margin-top:8px}
 .opt{position:relative;display:block;cursor:pointer}
 .opt input{position:absolute;opacity:0;pointer-events:none}
 .opt span{display:block;border:1px solid #c9a96e44;padding:14px 12px;text-align:center;font-size:14px;line-height:1.3;transition:.2s;background:#0a162488}
@@ -86,6 +74,19 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.05}
 #add.flash{background:#c9a96e33}
 
 /* Pedido */
+.ship{display:flex;align-items:center;gap:14px;border:1px solid var(--gold2);background:#c9a96e14;padding:14px 16px}
+.ship input{accent-color:#c9a96e}
+.ship span{flex:1}.ship b{display:block;font:500 20px/1.2 var(--serif)}.ship small{color:var(--soft);font-size:13px}
+.ship em{font-style:normal;font:500 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inst{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13px;color:var(--soft)}
+.inst select{background:#0a1624;border:1px solid #c9a96e55;color:var(--ink);font:400 16px var(--sans);padding:12px}
+.totals{margin:26px 0 0;border-top:3px double #c9a96e66}
+.totals div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #c9a96e26;font-size:15px}
+.totals dt{color:var(--soft)}.totals dd{margin:0}
+.totals .tot dt,.totals .tot dd{font:500 26px/1.2 var(--serif);color:var(--ink)}.totals .tot dd{color:var(--gold2)}
+.items .price{font:500 18px var(--serif);color:var(--gold2);white-space:nowrap}
+.items li{grid-template-columns:28px 1fr auto auto}
 .order{border-top:1px solid #c9a96e22}
 .order-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px}
 .o-col h3{font-size:26px;margin:0 0 14px}
@@ -131,13 +132,10 @@ textarea:focus,.fields input:focus{outline:none;border-color:var(--gold2)}
  .hero{grid-template-columns:1fr;gap:10px;padding:30px 0 60px}
  .hero-art img{width:150px}
  .facts{gap:12px 22px;flex-wrap:wrap}.facts small{display:none}.facts li{font-size:26px}.facts svg{width:26px;height:26px}
- .event-grid,.builder,.order-grid{grid-template-columns:1fr;gap:34px}
- .ev-list>div{grid-template-columns:120px 1fr}
- .countdown div{width:88px}
+ .builder,.order-grid{grid-template-columns:1fr;gap:34px}
  .b-preview{position:relative;top:0}
  .stage{aspect-ratio:4/3}
  .stage svg{width:66%}
- .pieces{grid-template-columns:repeat(3,1fr)}
  .collection,.order{padding:66px 0}
  .fields{grid-template-columns:1fr}
 }

@@ -1,6 +1,6 @@
-import {PRODUCTS,discountOf,SIZES,ALL_SIZES,sizesOf,MARILEUS_MEASURES,CUSTOM,freeShippingMin,setPromos,promoGoals,INSTALLMENTS,installment,customMode,shippingSuggestion,money,escapeHTML as esc,totals,quotedDelivery,addItem,changeQuantity,normalizeCart,validImageURL,garmentLabel,PRINT_ZONES,PRINT_ZONE_AT,isZone,MAX_PRINTS,printsSummary} from './commerce.js';
+import {PRODUCTS,LOCAL_SHIPPING,discountOf,SIZES,ALL_SIZES,sizesOf,MARILEUS_MEASURES,CUSTOM,freeShippingMin,setPromos,promoGoals,INSTALLMENTS,installment,customMode,shippingSuggestion,money,escapeHTML as esc,totals,quotedDelivery,addItem,changeQuantity,normalizeCart,validImageURL,garmentLabel,PRINT_ZONES,PRINT_ZONE_AT,isZone,MAX_PRINTS,printsSummary} from './commerce.js';
 import {CHEST_Y,UNIT} from './studio-placement.js';
-import {PAGAMENTO_ONLINE,payOrder,checkPayment,online,rpc,uploadDesign,dataURLToBlob,getUser,signIn,signUp,signOut,resetPassword,updatePassword,signInWithGoogle,handleAuthRedirect,fetchProfile,updateProfile,fetchMyOrders,fetchPromos,checkCoupon,fetchBrands,fetchBrand,myBrands,updateBrand,uploadBrandAsset,brandAssetURL,isAdmin,adminListBrands,adminCreateBrand,adminSetBrandStatus,adminSetBrandPlan,adminSetBrandEdition,adminRemoveOwner,adminDeleteBrand,adminDeleteBrandAssets,deleteMyBrand,deleteBrandAssets,applyBrand,adminListApplications,adminSetApplicationStatus,adminListOrders,adminSetOrderStatus,adminListProductFinance,adminSetProductFinance,adminSetCustomCost,adminAddEntry,adminDeleteEntry,adminFinanceReport,brandSalesReport,ADMIN_AREA,signInAdmin,adminUsername,adminAccessList,adminAccessAdd,adminAccessRemove,adminListCoupons,adminSaveCoupon,adminSetCouponActive,adminDeleteCoupon,adminSalesReport,adminBalance,myEmailPreferences,setMyMarketing,quoteShipping,adminMakeLabel,adminShippingSender,adminSetShippingSender,adminSetProductPrice,fetchLivePrices} from './api.js';
+import {PAGAMENTO_ONLINE,payOrder,checkPayment,online,rpc,uploadDesign,dataURLToBlob,getUser,signIn,signUp,signOut,resetPassword,updatePassword,signInWithGoogle,handleAuthRedirect,fetchProfile,updateProfile,fetchMyOrders,fetchPromos,checkCoupon,fetchBrands,fetchBrand,myBrands,updateBrand,uploadBrandAsset,brandAssetURL,isAdmin,adminListBrands,adminCreateBrand,adminSetBrandStatus,adminSetBrandPlan,adminSetBrandEdition,adminRemoveOwner,adminDeleteBrand,adminDeleteBrandAssets,deleteMyBrand,deleteBrandAssets,applyBrand,adminListApplications,adminSetApplicationStatus,adminListOrders,adminSetOrderStatus,adminListProductFinance,adminSetProductFinance,adminSetCustomCost,adminAddEntry,adminDeleteEntry,adminFinanceReport,brandSalesReport,ADMIN_AREA,signInAdmin,adminUsername,adminAccessList,adminAccessAdd,adminAccessRemove,adminListCoupons,adminSaveCoupon,adminSetCouponActive,adminDeleteCoupon,adminSalesReport,adminBalance,myEmailPreferences,setMyMarketing,quoteShipping,adminMakeLabel,adminShippingSender,adminSetShippingSender,adminSetProductPrice,fetchLivePrices,adminDesignURL} from './api.js';
 import {VIZ,columnsChart,lineChart,hbars,wireCharts} from './charts.js';
 import {BRANDS,brandFromRow,EDITIONS,editionName} from './brands.js';
 import {SITE,parseRoute,isAppPath,pageMeta,productPath,brandList,findBrand,setBrandList,upsertBrandRow} from './pages.js';
@@ -329,7 +329,7 @@ function renderCheckout(){
    <p class="helper" id="checkout-cep-status" aria-live="polite"></p>
    <div class="co-addr"><label>Endereço<input name="address" autocomplete="address-line1" required minlength="3" maxlength="110" placeholder="Rua, avenida…"></label><label>Número<input name="number" required maxlength="10" placeholder="123" title="Número do endereço (ou s/n)"></label><label>Complemento<input name="complement" autocomplete="address-line2" maxlength="40" placeholder="Apto, bloco (opcional)"></label></div>
    <div class="co-row3"><label>Bairro<input name="district" autocomplete="address-level3" required minlength="2" maxlength="60" placeholder="Seu bairro"></label><label>CPF<input name="cpf" inputmode="numeric" autocomplete="off" required maxlength="14" placeholder="000.000.000-00"></label><label>Celular <small>(opcional)</small><input name="phone" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(00) 00000-0000"></label></div>
-   <p class="helper">O CPF vai só na etiqueta da transportadora, como os Correios pedem.</p>
+   <p class="helper co-cpf-help">O CPF vai só na etiqueta da transportadora, como os Correios pedem.</p>
    <fieldset class="co-ship" id="co-ship" aria-live="polite"><legend class="sr-only">Tipo de entrega</legend></fieldset>
   </section>
   <section class="co-sec" aria-labelledby="co-h3"><h3 id="co-h3"><em>3</em>Pagamento</h3>
@@ -359,16 +359,28 @@ function renderCheckout(){
  const coupon=()=>state.coupon?.discount||0;
  const goodsNow=()=>{const t=totals(cart,'standard',{coupon:coupon()});return t.subtotal-t.discount;};
  const shipOpt=(value,title,sub,price,checked)=>`<label class="co-opt"><input type="radio" name="shipping" value="${esc(value)}" required ${checked?'checked':''}><span class="co-dot" aria-hidden="true"></span><span class="co-opt-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="co-opt-price">${price?money(price):'<b class="co-free">Grátis</b>'}</span></label>`;
+ // A Costa Store: dá para retirar as peças na barbearia, sem frete (só quando a sacola é toda da A Costa).
+ const pickupOK=cart.length>0&&cart.every(i=>PRODUCTS.find(p=>p.id===i.id)?.brand==='acosta');
+ const pickupOpt=keep=>pickupOK?shipOpt('retirada','Retirar no local','Na A Costa Store · combinamos o dia pelo WhatsApp',0,keep==='retirada'):'';
  const daysText=d=>Number.isInteger(d)?`Chega em até ${d} ${d===1?'dia útil':'dias úteis'} depois de pronta`:'Prazo informado na confirmação';
  const renderShip=()=>{
   const box=$('#co-ship'),keep=new FormData(form).get('shipping'),legend='<legend class="sr-only">Tipo de entrega</legend>';
   if(ship.state==='ok'){
    const g=goodsNow(),opts=ship.quote.options,pick=opts.some(o=>`me:${o.id}`===keep)?keep:`me:${opts[0].id}`;
-   box.innerHTML=legend+opts.map(o=>shipOpt(`me:${o.id}`,o.label,daysText(o.days),quotedDelivery(ship.quote,o.id,g),pick===`me:${o.id}`)).join('');
+   box.innerHTML=legend+pickupOpt(keep)+opts.map(o=>shipOpt(`me:${o.id}`,o.label,daysText(o.days),quotedDelivery(ship.quote,o.id,g),keep!=='retirada'&&pick===`me:${o.id}`)).join('');
   }else if(ship.state==='fixed'){
    const std=totals(cart,'standard',{coupon:coupon()}).delivery,pick=keep==='express'?'express':'standard';
-   box.innerHTML=legend+shipOpt('standard','Padrão','5 a 8 dias úteis',std,pick==='standard')+shipOpt('express','Expressa','2 a 3 dias úteis',2490,pick==='express')+(ship.msg?`<p class="helper">${esc(ship.msg)}</p>`:'');
-  }else box.innerHTML=legend+`<p class="co-ship-msg">${esc(ship.state==='loading'?'Calculando o frete…':ship.msg||'Digite o CEP para ver as opções de entrega.')}</p>`;
+   box.innerHTML=legend+pickupOpt(keep)+shipOpt('standard','Padrão','5 a 8 dias úteis',std,keep!=='retirada'&&pick==='standard')+shipOpt('express','Expressa','2 a 3 dias úteis',2490,pick==='express')+(ship.msg?`<p class="helper">${esc(ship.msg)}</p>`:'');
+  }else box.innerHTML=legend+pickupOpt(keep)+`<p class="co-ship-msg">${esc(ship.state==='loading'?'Calculando o frete…':ship.msg||(pickupOK?'Ou digite o CEP para ver o frete.':'Digite o CEP para ver as opções de entrega.'))}</p>`;
+  syncPickup();
+ };
+ // Na retirada não precisa de endereço nem CPF; o celular (WhatsApp) passa a ser obrigatório.
+ const syncPickup=()=>{
+  const pick=new FormData(form).get('shipping')==='retirada';
+  form.classList.toggle('co-pickup',pick);
+  for(const k of ['cep','uf','city','address','number','complement','district','cpf'])el(k).disabled=pick;
+  el('phone').required=pick;
+  el('phone').placeholder=pick?'WhatsApp com DDD':'(00) 00000-0000';
  };
  const requote=async(force=false)=>{
   const cep=el('cep').value.replace(/\D/g,'');
@@ -400,7 +412,7 @@ function renderCheckout(){
  const payment=()=>new FormData(form).get('payment');
  const summary=()=>{
   const data=new FormData(form),shipping=data.get('shipping'),t=totals(cart,shipping||'me:none',{coupon:coupon(),quote:ship.quote}),pay=data.get('payment');
-  const shipName=!shipping?'':/^me:/.test(shipping)?(ship.quote?.options.find(o=>`me:${o.id}`===shipping)?.label||''):shipping==='express'?'Expressa':'Padrão';
+  const shipName=!shipping?'':shipping==='retirada'?'Retirar no local':/^me:/.test(shipping)?(ship.quote?.options.find(o=>`me:${o.id}`===shipping)?.label||''):shipping==='express'?'Expressa':'Padrão';
   const inst=pay==='Cartão'?Number(data.get('installments')||1):1;
   $('#co-count').textContent=`${t.count} ${t.count===1?'peça':'peças'}`;
   $('#checkout-summary').innerHTML=`<div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.promo?`<div class="summary-row summary-discount"><span>Promoção · peça mais barata grátis</span><span>−${money(t.promo)}</span></div>`:''}${t.coupon?`<div class="summary-row summary-discount"><span>Cupom ${esc(state.coupon.code)}</span><span>−${money(t.coupon)}</span></div>`:''}<div class="summary-row"><span>Entrega${shipName?` · ${esc(shipName)}`:''}</span><span>${!shipping?'<small>informe o CEP</small>':t.delivery?money(t.delivery):'<b class="co-free">Grátis</b>'}</span></div>${promoProgressHTML({coupon:coupon(),suggest:false})}<div class="summary-row summary-total"><span>Total</span><span>${money(t.total)}</span></div><p class="co-inst">${pay==='Cartão'?`${inst>1?`${inst}x de ${money(Math.ceil(t.total/inst))} sem juros`:`ou até ${INSTALLMENTS}x de ${money(Math.ceil(t.total/INSTALLMENTS))} sem juros`}`:pay==='Pix'?'à vista no Pix':'à vista no boleto'}</p>`;
@@ -409,7 +421,7 @@ function renderCheckout(){
   return t;
  };
  const renderPayment=()=>{const keep=el('installments')?.value,t=totals(cart,new FormData(form).get('shipping')||'me:none',{coupon:coupon(),quote:ship.quote});$('#co-pay-panel').innerHTML=PAY_PANEL[payment()](t.total);if(keep&&el('installments'))el('installments').value=keep;};
- form.addEventListener('change',e=>{if(e.target===form)renderShip();if(['payment','shipping'].includes(e.target?.name)||e.target===form)renderPayment();summary();});
+ form.addEventListener('change',e=>{if(e.target===form)renderShip();if(e.target?.name==='shipping')syncPickup();if(['payment','shipping'].includes(e.target?.name)||e.target===form)renderPayment();summary();});
  renderShip();renderPayment();summary();
  // Cupom: prévia pelo banco (o pedido recalcula); mudar o código depois de aplicar desfaz o desconto.
  el('coupon').addEventListener('input',()=>{if(state.coupon){state.coupon=null;$('#co-cupom-msg').textContent='';renderShip();summary();}});
@@ -437,8 +449,9 @@ function renderCheckout(){
   phoneEl.setCustomValidity(phoneDigits&&!/^[0-9]{10,11}$/.test(phoneDigits)?'Celular com DDD, só números.':'');
   if(!form.reportValidity()||!cart.length)return;
   const data=new FormData(form),pay=data.get('payment'),shipping=data.get('shipping'),button=$('.checkout-submit',form);
+  if(shipping==='retirada'&&!/^[0-9]{10,11}$/.test(phoneDigits)){toast('Coloque o seu WhatsApp com DDD para combinarmos a retirada.');phoneEl.focus();return;}
   if(!shipping){toast(ship.state==='loading'?'Calculando o frete, só um instante.':'Informe o CEP e escolha a entrega.');el('cep').focus();return;}
-  const extra={address:joinAddress(data),coupon:state.coupon?.code||null,installments:pay==='Cartão'?Number(data.get('installments')||1):1,
+  const pickup=shipping==='retirada',extra={address:pickup?null:joinAddress(data),coupon:state.coupon?.code||null,installments:pay==='Cartão'?Number(data.get('installments')||1):1,
    district:String(data.get('district')||'').trim(),cpf:cpfEl.value.replace(/\D/g,''),phone:phoneDigits||null,quote_id:/^me:/.test(shipping)?ship.quote?.quote_id:null};
   let result;
   if(live){
@@ -474,7 +487,8 @@ async function submitOrder(data,shipping,payment,extra){
   if(design.prints)design.image_paths=prints.map(p=>p.image_path||null);
   return {kind:mode==='brief'?'brief':'custom',base:item.base,size:item.size,qty:item.qty,design,preview_path,image_path:arts.find(Boolean)??null};
  }));
- return rpc('place_order',{p_customer:{name:data.get('name'),email:data.get('email'),cep:data.get('cep'),uf:data.get('uf'),city:data.get('city'),address:extra.address,district:extra.district,cpf:extra.cpf,...(extra.phone?{phone:extra.phone}:{}),...(extra.quote_id?{quote_id:extra.quote_id}:{}),...(extra.coupon?{coupon:extra.coupon}:{}),...(payment==='Cartão'?{installments:extra.installments}:{})},p_shipping:shipping,p_payment:payment,p_items:items});
+ const local=LOCAL_SHIPPING.includes(shipping);
+ return rpc('place_order',{p_customer:{name:data.get('name'),email:data.get('email'),...(local?{}:{cep:data.get('cep'),uf:data.get('uf'),city:data.get('city'),address:extra.address,district:extra.district,cpf:extra.cpf}),...(extra.phone?{phone:extra.phone}:{}),...(extra.quote_id?{quote_id:extra.quote_id}:{}),...(extra.coupon?{coupon:extra.coupon}:{}),...(payment==='Cartão'?{installments:extra.installments}:{})},p_shipping:shipping,p_payment:payment,p_items:items});
 }
 const STATUS_LABEL={aguardando_pagamento:'Aguardando pagamento',pago:'Pagamento confirmado',em_producao:'Em produção',enviado:'Enviado',entregue:'Entregue',cancelado:'Cancelado'};
 function orderRecordHTML(code,total,line,items){return `<article class="order-record"><strong>${esc(code)} · ${money(total)}</strong><p>${line}</p><ul>${items}</ul></article>`;}
@@ -1198,17 +1212,27 @@ function payInfoHTML(o){
 }
 // Etiqueta do Melhor Envio: comprada com o saldo da carteira, pelo api/frete.js
 function labelHTML(o){
+ if(['retirada','evento'].includes(o.shipping))return `<h3>Entrega</h3><p class="adm-od-ship"><b>${esc(o.shipping_label||'')}</b> · sem frete e sem etiqueta. Combine com o cliente pelo WhatsApp.</p>`;
  const info=`<p class="adm-od-ship"><b>${esc(o.shipping_label||(o.shipping==='express'?'Frete expresso (fixo)':'Frete padrão (fixo)'))}</b>${Number.isInteger(o.shipping_days)?` · até ${o.shipping_days} dias úteis`:''}${Number.isInteger(o.quoted_cents)?` · etiqueta cotada em ${money(o.quoted_cents)}`:''}</p>`;
  const track=o.tracking_code?`<p>Rastreio: <a class="adm-link" href="https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(o.tracking_code)}" target="_blank" rel="noopener">${esc(o.tracking_code)} ↗</a></p>`:'';
  const act=o.label_url&&/^https:\/\//.test(o.label_url)?`<a class="button me-ghost" href="${esc(o.label_url)}" target="_blank" rel="noopener">Imprimir etiqueta ↗</a>`
   :['pago','em_producao','enviado'].includes(o.status)?`<button type="button" class="button button-blue" data-label>Comprar e gerar etiqueta</button>`:'<p class="adm-sub">A etiqueta libera quando o pedido estiver pago.</p>';
  return `<h3>Envio</h3>${info}${track}<div class="adm-acts">${act}</div>`;
 }
+// Pedidos do Encontro de Violeiros (duavesso.co/laialaia): arte escolhida, texto e imagens do cliente
+const EVENT_ART={evento:'arte do encontro',minha:'imagem do cliente',ambas:'arte do encontro + imagem do cliente'};
+const EVENT_PLACE={frente:'frente',costas:'costas',ambos:'frente e costas'};
+function orderCustomHTML(o){
+ const imgs=Array.isArray(o.attachments)?o.attachments:[];
+ if(!o.notes&&!imgs.length)return '';
+ return `<h3>Pedido do cliente</h3>${o.notes?`<p class="adm-od-note">${esc(o.notes)}</p>`:''}${imgs.length?`<ul class="adm-od-imgs">${imgs.map((p,i)=>`<li><button type="button" class="adm-link" data-attach="${esc(p)}">Abrir imagem ${i+1} ↗</button></li>`).join('')}</ul>`:''}`;
+}
 function orderDetailHTML(o){
  const acts=(ORDER_FLOW[o.status]||[]).map(([to,l])=>`<button type="button" class="button ${to==='cancelado'?'me-ghost ad-danger':'button-blue'}" data-to="${to}">${l}</button>`).join('');
- return `<div class="adm-od"><div><h3>Peças</h3><ul class="adm-od-items">${o.items.map(i=>`<li><span>${i.qty}× ${esc(i.name)}<small>${esc(i.size)}${i.color?` · ${esc(i.color)}`:''}${i.kind!=='catalog'?' · personalizada':''}</small></span><b>${money(i.unit_price_cents*i.qty)}</b></li>`).join('')}</ul>
+ return `<div class="adm-od"><div><h3>Peças</h3><ul class="adm-od-items">${o.items.map(i=>`<li><span>${i.qty}× ${esc(i.name)}<small>${esc(i.size)}${i.color?` · ${esc(i.color)}`:''}${i.kind!=='catalog'?' · personalizada':''}${i.design?.arte?` · ${esc(EVENT_ART[i.design.arte]||'')} · ${esc(EVENT_PLACE[i.design.lugar]||'')}`:''}</small></span><b>${money(i.unit_price_cents*i.qty)}</b></li>`).join('')}</ul>
 <dl class="adm-od-sum"><div><dt>Subtotal</dt><dd>${money(o.subtotal_cents)}</dd></div>${o.discount_cents?`<div><dt>Descontos${o.coupon_code?` (${esc(o.coupon_code)})`:''}</dt><dd>− ${money(o.discount_cents)}</dd></div>`:''}<div><dt>Entrega · ${esc(o.shipping_label||(o.shipping==='express'?'expressa':'padrão'))}</dt><dd>${o.delivery_cents?money(o.delivery_cents):'Grátis'}</dd></div><div class="tot"><dt>Total</dt><dd>${money(o.total_cents)}</dd></div></dl></div>
-<div>${payInfoHTML(o)}<h3>Entrega</h3><p class="adm-od-addr">${esc(o.customer_name)}<br>${esc(o.address)}<br>${o.district?`${esc(o.district)} · `:''}${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''} · CEP ${esc(o.cep)}${o.cpf||o.phone?`<br>${o.cpf?`CPF ${esc(maskCPF(o.cpf))}`:''}${o.cpf&&o.phone?' · ':''}${o.phone?esc(maskPhone(o.phone)):''}`:''}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></p>
+<div>${payInfoHTML(o)}<h3>${o.address?'Entrega':'Cliente'}</h3><p class="adm-od-addr">${esc(o.customer_name)}${o.address?`<br>${esc(o.address)}<br>${o.district?`${esc(o.district)} · `:''}${esc(o.city)}${o.uf?` · ${esc(o.uf)}`:''} · CEP ${esc(o.cep)}`:''}${o.cpf||o.phone?`<br>${o.cpf?`CPF ${esc(maskCPF(o.cpf))}`:''}${o.cpf&&o.phone?' · ':''}${o.phone?`<a href="https://wa.me/55${esc(o.phone)}" target="_blank" rel="noopener">${esc(maskPhone(o.phone))} · WhatsApp ↗</a>`:''}`:''}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></p>
+${orderCustomHTML(o)}
 ${labelHTML(o)}
 <h3>Linha do tempo</h3><ol class="adm-tl">${o.events.map(e=>`<li><b>${esc(STATUS_LABEL[e.to]||(e.type==='payment_approved'?'Pagamento aprovado':e.type))}</b><small>${esc(new Date(e.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${e.source==='painel'?' · pelo painel':e.source==='infinitepay'?' · pela InfinitePay':''}</small></li>`).join('')}</ol>
 ${acts?`<div class="adm-acts">${acts}</div>`:''}</div></div>`;
@@ -1253,7 +1277,8 @@ ${data.orders.length?`<div class="adm-card adm-table-card"><table class="adm-tab
   const toggle=(code,force)=>{const safe=String(code).replace(/["\\]/g,''),row=$(`.adm-order[data-code="${safe}"]`,main),det=$(`.adm-detail[data-detail="${safe}"]`,main);if(!row||!det)return;const show=force??det.hidden;det.hidden=!show;row.classList.toggle('on',show);$('[data-open]',row).setAttribute('aria-expanded',String(show));open=show?code:null;};
   $$('.adm-order',main).forEach(r=>r.addEventListener('click',()=>toggle(r.dataset.code)));
   $$('.adm-detail',main).forEach(r=>r.addEventListener('click',async e=>{
-   const code=r.dataset.detail,lb=e.target.closest('[data-label]');
+   const code=r.dataset.detail,lb=e.target.closest('[data-label]'),at=e.target.closest('[data-attach]');
+   if(at){at.disabled=true;try{const url=await adminDesignURL(at.dataset.attach);showInfo('Imagem do cliente',`<p><img src="${esc(url)}" alt="Imagem enviada pelo cliente" style="max-width:100%;height:auto;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px"></p><p><a class="adm-link" href="${esc(url)}" target="_blank" rel="noopener">Abrir em tamanho original ↗</a> · o link vale 10 minutos</p>`);}catch(error){toast(error.message);}at.disabled=false;return;}
    if(lb){const o=lastOrders.find(x=>x.code===code);
     if(!await ask({title:'Comprar etiqueta',text:`A etiqueta de <strong>${esc(o?.shipping_label||'frete')}</strong> do pedido <strong>${esc(code)}</strong> é paga com o saldo da carteira do Melhor Envio${Number.isInteger(o?.quoted_cents)?` (cotada em ${money(o.quoted_cents)})`:''}. Depois o pedido fica como “Enviado” e o cliente recebe o rastreio por e-mail.`,ok:'Comprar e gerar',cancel:'Voltar'}))return;
     lb.disabled=true;lb.textContent='Gerando etiqueta…';
@@ -1781,7 +1806,7 @@ $('#google-signin').addEventListener('click',()=>{setAuthStatus('Redirecionando 
 const ORDER_STATUS={aguardando_pagamento:'Aguardando pagamento',pago:'Pagamento confirmado',em_producao:'Em produção',enviado:'Enviado',entregue:'Entregue',cancelado:'Cancelado'};
 async function loadProfile(){if(profile||!getUser())return profile;try{profile=await fetchProfile();}catch{profile=null;}return profile;}
 const UF_LIST=[['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
-function shipLabel(s,label){return label||(s==='express'?'Frete expresso':'Frete padrão');}
+function shipLabel(s,label){return label||(s==='express'?'Frete expresso':s==='retirada'?'Retirar no local':s==='evento'?'Receber no Encontro':'Frete padrão');}
 const trackLink=code=>code?` · <a href="https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(code)}" target="_blank" rel="noopener">Rastrear ${esc(code)}</a>`:'';
 function orderCardHTML(o){
  const items=(o.order_items||[]).map(i=>`<li><span class="oi-name">${esc(i.name)}</span><span class="oi-meta">${baseName(i.base)} · Tam ${esc(i.size)} · ${esc(i.qty)}×</span><span class="oi-price">${money((i.unit_price_cents||0)*i.qty)}</span></li>`).join('');

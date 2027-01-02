@@ -152,10 +152,12 @@ export function orderPaidEmail(o = {}) {
   const html = layout({
     preheader: `Pedido ${o.code} confirmado. Obrigado pela compra!`,
     title: first ? `Obrigado pela compra, ${first}!` : 'Obrigado pela compra!',
-    body: p(`Seu pagamento foi aprovado e o pedido <strong>${esc(o.code)}</strong> já está com a gente. Agora ele entra em produção e, quando sair para entrega, você recebe outro e-mail com o código de rastreio.`)
+    body: p(`Seu pagamento foi aprovado e o pedido <strong>${esc(o.code)}</strong> já está com a gente. Agora ele entra em produção${['retirada', 'evento'].includes(o.shipping) ? '.' : ' e, quando sair para entrega, você recebe outro e-mail com o código de rastreio.'}`)
       + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 18px;border-top:1px solid #e6e6ea;border-bottom:1px solid #e6e6ea;">${items}
 ${o.discount_cents ? row('Descontos', `− ${money(o.discount_cents)}`) : ''}${row(esc(ship), o.delivery_cents ? money(o.delivery_cents) : 'Grátis')}${row('Total', money(o.total_cents), true)}</table>`
-      + p(`Pagamento: ${esc(pay)}. Entrega em ${esc(o.city || '')}${o.uf ? ` · ${esc(o.uf)}` : ''}${Number.isInteger(o.shipping_days) ? `, em até ${o.shipping_days} dias úteis depois de pronto` : ''}.`)
+      + p(o.shipping === 'retirada' ? `Pagamento: ${esc(pay)}. Retirada no local, na A Costa Store: quando a peça ficar pronta, a gente chama você no WhatsApp para combinar o dia.`
+        : o.shipping === 'evento' ? `Pagamento: ${esc(pay)}. Você recebe a peça no Encontro de Violeiros de Fortaleza, no dia 07/02/2027. Se precisar de algo, a gente fala com você pelo WhatsApp.`
+        : `Pagamento: ${esc(pay)}. Entrega em ${esc(o.city || '')}${o.uf ? ` · ${esc(o.uf)}` : ''}${Number.isInteger(o.shipping_days) ? `, em até ${o.shipping_days} dias úteis depois de pronto` : ''}.`)
       + button(link, 'Acompanhar pedido')
       + `<p style="margin:26px 0 0;font-size:16px;line-height:1.6;color:#3a3b40;">Valeu pela confiança,<br><strong style="color:${INK};">Equipe Duavesso</strong></p>`,
     footerNote: 'E-mail automático sobre o seu pedido em duavesso.co. As respostas não são lidas.',

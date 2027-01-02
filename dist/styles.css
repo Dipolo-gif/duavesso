@@ -746,6 +746,11 @@ input[type=range]:disabled{opacity:.4}
 .adm-od-pay{margin-bottom:16px}.adm-od-pay p{margin:8px 0 0;font-size:13px}
 .adm-od-addr{font-size:13px;line-height:1.6;margin-bottom:14px}
 .adm-od-addr a{text-decoration:underline}
+.adm-od-note{font-size:13px;line-height:1.6;white-space:pre-wrap;background:#f6f4ef;border-left:3px solid #c9a96e;padding:10px 12px;margin:0 0 10px}
+.adm-od-imgs{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.adm-od-imgs button{background:none;border:0;padding:0;cursor:pointer;font:inherit}
+/* Checkout: na retirada na A Costa não aparecem endereço nem CPF */
+.co-form.co-pickup label:has(> input:disabled),.co-form.co-pickup label:has(> select:disabled),.co-form.co-pickup .co-cpf-help,.co-form.co-pickup #checkout-cep-status{display:none}
 .adm-tl{list-style:none;padding:0 0 0 16px;margin:0 0 14px;border-left:2px solid var(--line);display:grid;gap:9px}
 .adm-tl li{font-size:13px;position:relative}
 .adm-tl li:before{content:'';position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #f7f8fa}

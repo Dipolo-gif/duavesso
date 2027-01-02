@@ -279,6 +279,13 @@ export const adminSetApplicationStatus=(id,status)=>rpc('admin_set_application_s
 export async function rpc(name,args){
  return handle(await net(`${SUPABASE_URL}/rest/v1/rpc/${name}`,{method:'POST',headers:{...await authHeaders(),'Content-Type':'application/json'},body:JSON.stringify(args)}));
 }
+// Imagem que o cliente mandou (bucket privado): link assinado de 10 minutos, só para o admin (migração 0028).
+export async function adminDesignURL(path){
+ if(!/^[0-9a-f-]{36}\/(ref\.(webp|jpg|png)|art\.webp|preview\.jpg)$/.test(String(path)))throw new Error('Imagem inválida.');
+ const out=await handle(await net(`${SUPABASE_URL}/storage/v1/object/sign/designs/${path}`,{method:'POST',headers:{...await authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:600})}));
+ const rel=out?.signedURL||out?.signedUrl;if(typeof rel!=='string')throw new Error('Não deu para abrir a imagem.');
+ return `${SUPABASE_URL}/storage/v1${rel.startsWith('/')?rel:'/'+rel}`;
+}
 export async function uploadDesign(path,blob){
  await handle(await net(`${SUPABASE_URL}/storage/v1/object/designs/${path}`,{method:'POST',headers:{...await authHeaders(),'Content-Type':blob.type},body:blob}));
  return path;
